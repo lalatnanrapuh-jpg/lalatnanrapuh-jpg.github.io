@@ -10,6 +10,7 @@
     --card:#ffffff; --ink:#22303c; --muted:#6b7a88; --accent:#e2571e;
     --accent2:#1e88e5; --ok:#2e9e4f; --line:#e3e9ee;
     --radius:16px; --shadow:0 4px 14px rgba(34,48,60,.14);
+    --gold:#ffd23f; --hud-bg:rgba(10,20,28,.72);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
@@ -145,6 +146,85 @@
   .g-card .fig{height:74px; display:flex; justify-content:center;}
   .g-card .g-name{font-weight:800; font-size:13px; margin-top:4px; word-break:break-word;}
   .g-card .g-plot{font-size:11px; color:var(--muted);}
+  /* ---------- Live View 3D ---------- */
+  .drone-card{padding:12px;}
+  .drone-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:2px 4px 10px;}
+  .drone-head h2{margin:0;}
+  .live-pill{
+    display:inline-flex; align-items:center; gap:7px; background:#c62828; color:#fff;
+    font-weight:800; font-size:12px; letter-spacing:.8px; padding:6px 12px; border-radius:999px;
+  }
+  .live-dot{width:9px; height:9px; border-radius:50%; background:#fff; animation:blink 1.2s steps(2,start) infinite;}
+  @keyframes blink{50%{opacity:.15;}}
+  .stage{
+    position:relative; border-radius:12px; overflow:hidden; background:#79c25a;
+    border:3px solid var(--grass-dark); aspect-ratio:4/3.4;
+  }
+  @media (min-width:640px){ .stage{aspect-ratio:16/10;} }
+  #gl3d{position:absolute; inset:0;}
+  #gl3d canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  .gl-error{
+    position:absolute; inset:auto 10px 10px 10px; z-index:5; background:#7f1d1d; color:#fff;
+    border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5; display:none;
+  }
+  .hud{position:absolute; inset:0; pointer-events:none; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;}
+  .hud .corner{position:absolute; width:26px; height:26px; border:3px solid rgba(255,255,255,.85);}
+  .hud .tl{top:10px; left:10px; border-right:none; border-bottom:none; border-radius:6px 0 0 0;}
+  .hud .tr{top:10px; right:10px; border-left:none; border-bottom:none; border-radius:0 6px 0 0;}
+  .hud .bl{bottom:10px; left:10px; border-right:none; border-top:none; border-radius:0 0 0 6px;}
+  .hud .br{bottom:10px; right:10px; border-left:none; border-top:none; border-radius:0 0 6px 0;}
+  .hud-box{
+    position:absolute; background:var(--hud-bg); color:#eaf6ff; border-radius:8px;
+    padding:6px 10px; font-size:11px; line-height:1.5; letter-spacing:.4px;
+    text-shadow:0 1px 2px rgba(0,0,0,.4); white-space:nowrap;
+  }
+  .hud-tr{top:14px; right:44px; text-align:right;}
+  @media (max-width:520px){
+    .hud-box{font-size:10px; padding:5px 7px;}
+    .hud-tr{right:40px;}
+  }
+  .controls{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .controls button{
+    flex:1 1 auto; min-height:44px; border:2px solid var(--line); background:#fff;
+    color:var(--ink); border-radius:12px; padding:10px 12px; font-size:14px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .controls button[aria-pressed="true"]{background:var(--accent2); border-color:var(--accent2); color:#fff;}
+  .controls button:active{transform:translateY(1px);}
+  .finder{margin-top:12px; border:2px solid var(--line); border-radius:12px; padding:12px; background:rgba(30,136,229,.06);}
+  .finder label{display:block; font-weight:800; font-size:14px; margin-bottom:8px;}
+  .finder-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .finder-row input{
+    flex:1 1 180px; min-height:44px; border:2px solid var(--line); border-radius:10px;
+    padding:10px 12px; font-size:15px; font-family:inherit; color:var(--ink); background:#fff;
+  }
+  .finder-row input:focus-visible{outline:3px solid var(--accent); outline-offset:1px;}
+  .finder-row button, .finder-actions button{
+    min-height:44px; border:2px solid var(--accent2); background:var(--accent2); color:#fff;
+    border-radius:10px; padding:10px 14px; font-size:14px; font-weight:800; cursor:pointer; font-family:inherit;
+  }
+  .finder-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .finder-actions button{background:#fff; color:var(--ink); border-color:var(--line); font-weight:700;}
+  .finder-actions button[aria-pressed="true"]{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .finder-actions button:disabled{opacity:.55; cursor:default;}
+  .finder-suggest{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .finder-suggest button{
+    border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; min-height:36px;
+  }
+  .finder-suggest button small{color:var(--muted); font-weight:600;}
+  .finder-status{margin-top:8px; font-size:13.5px; line-height:1.5;}
+  .finder-status b{color:var(--accent);}
+  .feed{margin-top:12px; border-top:1px solid var(--line); padding-top:10px;}
+  .feed h3{font-size:14px; margin-bottom:6px;}
+  .feed ul{list-style:none;}
+  .feed li{
+    font-size:13.5px; padding:7px 10px; border-radius:9px; background:rgba(126,200,80,.13);
+    margin-bottom:6px; line-height:1.45;
+  }
+  .feed li b{color:var(--accent);}
+  .feed .ftime{color:var(--muted); font-size:11.5px; font-weight:700; margin-right:6px;}
+
 
   footer{text-align:center; margin-top:22px; font-size:12px; color:var(--muted);}
   footer a{color:var(--accent2); font-weight:700; text-decoration:none;}
@@ -169,6 +249,48 @@
       <span>🏠 <b>Bangunan</b></span>
       <span>🧍 <b>Warga</b></span>
       <span>⬜ <b>Petak kosong</b> — bisa kamu tempati!</span>
+    </div>
+  </section>
+
+  <!-- ============ LIVE VIEW 3D ============ -->
+  <section class="card drone-card">
+    <div class="drone-head">
+      <h2>🎮 Live View 3D — Desa Bata ala Roblox</h2>
+      <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div class="stage" id="stage">
+      <div id="gl3d" role="img" aria-label="Desa Bata dalam 3D ala Roblox: kamera berputar 360 derajat mengelilingi Jay saat ia berjalan keliling desa, Jay selalu terlihat di tengah bingkai; bangunan bata 3D, pepohonan, dan warga blocky dengan nama melayang di atas kepala beraktivitas menjalani rutinitas harian dengan jarak yang lega antar warga"></div>
+      <div class="gl-error" id="glError"></div>
+      <div class="hud" aria-hidden="true">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="hud-box hud-tr"><span id="hudClock">07:00</span> WIB<br><span id="hudPhase">Pagi</span></div>
+      </div>
+    </div>
+    <div class="finder">
+      <label for="searchInput">🔍 Temukan Warga — ketik namamu, kamera langsung terbang ke wargamu!</label>
+      <div class="finder-row">
+        <input type="text" id="searchInput" list="wargaList" placeholder="Contoh: Chen, Bebek, Buk aliya…" autocomplete="off" />
+        <datalist id="wargaList"></datalist>
+        <button type="button" id="btnSearch">🚁 Terbang ke Warga</button>
+      </div>
+      <div class="finder-suggest" id="searchSuggest" aria-live="polite"></div>
+      <p class="finder-status" id="searchStatus">Kamera lagi <b>berputar 360° mengelilingi Jay</b> keliling Desa Bata 3D — Jay selalu di tengah bingkai dari segala sisi, persis kayak main game! Cari namamu untuk disorot kamera!</p>
+      <div class="finder-actions">
+        <button type="button" id="btnFollowFound" aria-pressed="false" disabled>🎯 Ikuti Warga Ini</button>
+        <button type="button" id="btnRelease" disabled>↩️ Lepas — Kembali ke Jay</button>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="btnJayCam" aria-pressed="true">🎥 Kamera 360° Jay (aktif)</button>
+      <button type="button" id="btnPause" aria-pressed="false">⏸️ Jeda Kamera</button>
+      <button type="button" id="btnFollow" aria-pressed="false">🎯 Ikuti Warga Lain</button>
+      <button type="button" id="btnLabels" aria-pressed="true">🏷️ Nama Warga</button>
+      <button type="button" id="btnSpeed" aria-pressed="false">⏩ Kecepatan 2×</button>
+    </div>
+    <div class="feed">
+      <h3>📻 Radio Desa — aktivitas warga saat ini</h3>
+      <ul id="feedList"></ul>
     </div>
   </section>
 
@@ -202,6 +324,10 @@
         <div class="field">
           <label>Topi</label>
           <div class="chips" id="hatChips"></div>
+        </div>
+        <div class="field">
+          <label>Rambut (baru!)</label>
+          <div class="chips" id="rambutChips"></div>
         </div>
         <div class="field">
           <label>Profesi (baru di Level 2!)</label>
@@ -289,7 +415,19 @@ const NEWS = [
 const FACES = ["Senyum", "Tertawa", "Kaget", "Santai", "Semangat", "Kalem", "Kedip", "Cemberut", "Bingung", "Cinta", "Serius", "Tertawa Lebar", "Ngantuk", "Kaget Banget"];
 const HATS  = ["Topi", "Peci", "Kerudung", "Caping", "Mahkota", "Helm", "Tanduk", "Topi Jerami", "Blangkon", "Topi Koboi", "Bandana", "Topi Ulang Tahun", "Peci Hitam", "Tanpa topi"];
 const PROFESIS = ["Belum ada", "Petani", "Pedagang", "Guru", "Penjaga Warung", "Tukang", "Nelayan", "Pengrajin"];
-const ACCESSORIES = ["Tanpa aksesoris", "Kacamata", "Kacamata Hitam", "Syal"];
+const ACCESSORIES = ["Tanpa aksesoris", "Kacamata", "Kacamata Hitam", "Syal",
+  /* Wajah */ "Kacamata Bintang", "Kacamata Love", "Topeng Superhero", "Penutup Mata Bajak Laut", "Kumis Palsu", "Plester Luka",
+  /* Kepala */ "Bando Telinga Kucing", "Bunga di Telinga", "Tanduk Dino", "Antena Bintang",
+  /* Badan */ "Dasi Kupu-kupu", "Medali Emas", "Ransel Kecil", "Sayap Peri",
+  /* Tangan */ "Balon", "Es Krim", "Lolipop", "Tongkat Ajaib", "Bola", "Payung",
+  /* Profesi */ "Cangkul", "Kail Pancing", "Buku", "Kunci Inggris", "Keranjang"];
+const HAIRS = ["Tanpa rambut", "Rambut Panjang Hitam", "Rambut Panjang Coklat", "Rambut Panjang Pirang",
+  "Rambut Panjang Merah", "Rambut Panjang Biru", "Rambut Panjang Ungu", "Rambut Panjang Pink"];
+const HAIR_COLORS = {
+  "Rambut Panjang Hitam": "#2b2b2b", "Rambut Panjang Coklat": "#6b3a1e", "Rambut Panjang Pirang": "#f2cd37",
+  "Rambut Panjang Merah": "#c91a09", "Rambut Panjang Biru": "#1e88e5", "Rambut Panjang Ungu": "#7b4fa6",
+  "Rambut Panjang Pink": "#fd79a8"
+};
 const PALETTES = {
   kepala: ["#f2cd37", "#ffd9a0", "#e0ac69", "#8d5524", "#ffffff", "#b8c0c8", "#ffb6d9", "#7ed957"],
   baju:   ["#c91a09", "#1e88e5", "#2e9e4f", "#ffd23f", "#e2571e", "#7b4fa6", "#fd79a8", "#00b8a9", "#ffffff", "#22303c"],
@@ -301,7 +439,7 @@ const COLS = 10, ROWS = 12;
 const state = {
   nama: "", wajah: "Senyum", topi: "Topi",
   warna_kepala: "#f2cd37", warna_baju: "#c91a09", warna_celana: "#0055bf",
-  profesi: "Belum ada", aksesoris: "Tanpa aksesoris",
+  profesi: "Belum ada", aksesoris: "Tanpa aksesoris", rambut: "Tanpa rambut",
   petak: null /* {r, c} 0-based, atau null = bebas */
 };
 
@@ -469,9 +607,121 @@ function accessorySVG(aksesoris) {
       return '<path d="M32 46 Q50 54 68 46 L68 54 Q50 62 32 54 Z" fill="#e2571e"/>' +
              '<rect x="56" y="52" width="10" height="20" rx="3" fill="#e2571e"/>' +
              '<path d="M56 68 L66 68 M56 72 L66 72" stroke="#ffd23f" stroke-width="2.2"/>';
+    case "Kacamata Bintang":
+      return '<polygon points="42,18 44.2,23.9 50.6,24.2 45.6,28.2 47.3,34.3 42,30.8 36.7,34.3 38.4,28.2 33.4,24.2 39.8,23.9" fill="#ffd23f" stroke="#d9a400" stroke-width="1.6" stroke-linejoin="round"/>' +
+             '<polygon points="58,18 60.2,23.9 66.6,24.2 61.6,28.2 63.3,34.3 58,30.8 52.7,34.3 54.4,28.2 49.4,24.2 55.8,23.9" fill="#ffd23f" stroke="#d9a400" stroke-width="1.6" stroke-linejoin="round"/>' +
+             '<path d="M47 25 L53 25" stroke="#d9a400" stroke-width="2.2" stroke-linecap="round"/>';
+    case "Kacamata Love":
+      return '<path d="M42 33 C34 27 34 19 42 20 C50 19 50 27 42 33 Z" fill="#fd79a8" stroke="#e84393" stroke-width="1.6"/>' +
+             '<path d="M58 33 C50 27 50 19 58 20 C66 19 66 27 58 33 Z" fill="#fd79a8" stroke="#e84393" stroke-width="1.6"/>' +
+             '<path d="M46 24 L54 24" stroke="#e84393" stroke-width="2.2" stroke-linecap="round"/>';
+    case "Topeng Superhero":
+      return '<path d="M29 21 Q50 15 71 21 L71 31 Q58 37 50 31 Q42 37 29 31 Z" fill="#1e88e5"/>' +
+             '<ellipse cx="42" cy="26" rx="5" ry="3.4" fill="#fff"/><ellipse cx="58" cy="26" rx="5" ry="3.4" fill="#fff"/>' +
+             '<circle cx="42" cy="26" r="1.8" fill="#22303c"/><circle cx="58" cy="26" r="1.8" fill="#22303c"/>';
+    case "Penutup Mata Bajak Laut":
+      return '<path d="M30 14 L70 34" stroke="#111111" stroke-width="3" stroke-linecap="round"/>' +
+             '<circle cx="58" cy="27" r="8" fill="#111111"/>' +
+             '<path d="M53 22 L63 22" stroke="#ffffff" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>';
+    case "Kumis Palsu":
+      return '<path d="M50 38 Q42 33 34 37 Q40 44 50 41 Q60 44 66 37 Q58 33 50 38 Z" fill="#4a2f1d"/>';
+    case "Plester Luka":
+      return '<g transform="rotate(-18 62 37)"><rect x="55" y="34" width="15" height="6" rx="3" fill="#f3e2c7" stroke="#c9a06c" stroke-width="1.2"/><rect x="60" y="34" width="5" height="6" fill="#e8cf9f"/></g>';
+    case "Bando Telinga Kucing":
+      return '<path d="M30 16 Q50 4 70 16" stroke="#e84393" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+             '<path d="M33 12 L30 2 L41 7 Z" fill="#fd79a8" stroke="#e84393" stroke-width="1.4" stroke-linejoin="round"/>' +
+             '<path d="M67 12 L70 2 L59 7 Z" fill="#fd79a8" stroke="#e84393" stroke-width="1.4" stroke-linejoin="round"/>' +
+             '<path d="M34.5 9 L33.4 4.6 L38.4 7 Z" fill="#ffd9ec"/><path d="M65.5 9 L66.6 4.6 L61.6 7 Z" fill="#ffd9ec"/>';
+    case "Bunga di Telinga":
+      return '<circle cx="70" cy="13" r="3.4" fill="#fd79a8"/><circle cx="75" cy="17" r="3.4" fill="#fd79a8"/>' +
+             '<circle cx="73.4" cy="22.4" r="3.4" fill="#fd79a8"/><circle cx="68" cy="22.4" r="3.4" fill="#fd79a8"/>' +
+             '<circle cx="66.6" cy="17" r="3.4" fill="#fd79a8"/><circle cx="70.7" cy="17.8" r="2.8" fill="#ffd23f"/>';
+    case "Tanduk Dino":
+      return '<path d="M38 11 L42 2 L46 11 Z" fill="#2e9e4f"/><path d="M46 9 L50 0 L54 9 Z" fill="#2e9e4f"/>' +
+             '<path d="M54 11 L58 2 L62 11 Z" fill="#2e9e4f"/>';
+    case "Antena Bintang":
+      return '<path d="M50 10 Q52 6 50 3" stroke="#22303c" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+             '<polygon points="50,0.5 51.1,3.4 54.3,3.6 51.8,5.6 52.6,8.6 50,6.9 47.4,8.6 48.2,5.6 45.7,3.6 48.9,3.4" fill="#ffd23f" stroke="#d9a400" stroke-width="1.2" stroke-linejoin="round"/>';
+    case "Dasi Kupu-kupu":
+      return '<path d="M50 52 L38 45 L38 59 Z" fill="#c91a09"/><path d="M50 52 L62 45 L62 59 Z" fill="#c91a09"/>' +
+             '<rect x="46" y="48" width="8" height="8" rx="2" fill="#a31306"/>';
+    case "Medali Emas":
+      return '<path d="M42 52 L50 64 L58 52" stroke="#1e88e5" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+             '<circle cx="50" cy="69" r="7" fill="#ffd23f" stroke="#d9a400" stroke-width="2"/>' +
+             '<polygon points="50,64.5 51.1,67.2 54,67.3 51.7,69 52.5,71.8 50,70.2 47.5,71.8 48.3,69 46,67.3 48.9,67.2" fill="#d9a400"/>';
+    case "Ransel Kecil": /* digambar di lapisan belakang (backLayerSVG) */
+      return '<rect x="70" y="58" width="7" height="16" rx="3" fill="#00897b"/><path d="M36 56 Q50 50 64 56" stroke="#00897b" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    case "Sayap Peri": /* digambar di lapisan belakang (backLayerSVG) */
+      return "";
+    case "Balon":
+      return '<path d="M75 84 Q82 66 80 50" stroke="#22303c" stroke-width="1.6" fill="none"/>' +
+             '<ellipse cx="80" cy="38" rx="10" ry="12" fill="#e2571e"/>' +
+             '<path d="M77 50 L83 50 L80 54 Z" fill="#c94a17"/>' +
+             '<ellipse cx="76" cy="33" rx="3" ry="5" fill="#ffffff" opacity=".45"/>';
+    case "Es Krim":
+      return '<path d="M70 80 L80 80 L75 94 Z" fill="#e3c878" stroke="#bfa04f" stroke-width="1.2"/>' +
+             '<circle cx="75" cy="76" r="7" fill="#fd79a8"/><circle cx="75" cy="69" r="3" fill="#c91a09"/>';
+    case "Lolipop":
+      return '<path d="M75 84 L75 70" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' +
+             '<circle cx="75" cy="62" r="8.5" fill="#fd79a8"/>' +
+             '<path d="M75 62 m-5.5 0 a5.5 5.5 0 1 1 5.5 5.5 a3.6 3.6 0 1 1 -3.6 -3.6" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    case "Tongkat Ajaib":
+      return '<path d="M74 86 L81 62" stroke="#8a4b2a" stroke-width="3.4" stroke-linecap="round"/>' +
+             '<polygon points="82,52 83.5,55.9 87.7,56.1 84.4,58.8 85.5,62.9 82,60.5 78.5,62.9 79.6,58.8 76.3,56.1 80.5,55.9" fill="#ffd23f" stroke="#d9a400" stroke-width="1.3" stroke-linejoin="round"/>';
+    case "Bola":
+      return '<circle cx="81" cy="80" r="9" fill="#1e88e5"/><path d="M73 76 Q81 81 89 76" stroke="#ffffff" stroke-width="2.2" fill="none"/>' +
+             '<path d="M81 71 L81 89" stroke="#ffffff" stroke-width="2" opacity=".7"/>';
+    case "Payung":
+      return '<path d="M75 84 L75 30" stroke="#22303c" stroke-width="3" stroke-linecap="round"/>' +
+             '<path d="M42 32 Q75 2 108 32 Q96 24 88 31 Q79 23 75 31 Q71 23 62 31 Q54 24 42 32 Z" fill="#7b4fa6"/>' +
+             '<path d="M75 8 L75 2" stroke="#22303c" stroke-width="2.4" stroke-linecap="round"/>';
+    case "Cangkul":
+      return '<path d="M72 88 L84 58" stroke="#a05c33" stroke-width="3.6" stroke-linecap="round"/>' +
+             '<path d="M78 54 L92 58 L88 66 L76 62 Z" fill="#8a97a3" stroke="#6b7a88" stroke-width="1.4"/>';
+    case "Kail Pancing":
+      return '<path d="M72 88 L90 44" stroke="#6b3a1e" stroke-width="3" stroke-linecap="round"/>' +
+             '<path d="M90 44 Q92 62 88 74" stroke="#22303c" stroke-width="1.4" fill="none"/>' +
+             '<path d="M88 74 q-4 4 0 7 q3 2 5 -1" stroke="#8a97a3" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    case "Buku":
+      return '<path d="M36 72 Q43 68 50 72 Q57 68 64 72 L64 86 Q57 82 50 86 Q43 82 36 86 Z" fill="#ffffff" stroke="#22303c" stroke-width="1.8"/>' +
+             '<path d="M50 72 L50 86" stroke="#22303c" stroke-width="1.6"/>' +
+             '<path d="M40 76 L46 74 M40 80 L46 78 M54 74 L60 76 M54 78 L60 80" stroke="#9db2c0" stroke-width="1.6" stroke-linecap="round"/>';
+    case "Kunci Inggris":
+      return '<path d="M72 88 L84 70" stroke="#8a97a3" stroke-width="5" stroke-linecap="round"/>' +
+             '<path d="M84 70 a6 6 0 1 1 6 -6 l-4 4 -4 0 z" fill="#8a97a3"/>';
+    case "Keranjang":
+      return '<path d="M66 78 L90 78 L86 94 L70 94 Z" fill="#c9a06c" stroke="#a05c33" stroke-width="1.6"/>' +
+             '<path d="M68 84 L88 84 M69 89 L87 89" stroke="#a05c33" stroke-width="1.6"/>' +
+             '<path d="M70 78 Q78 66 86 78" stroke="#a05c33" stroke-width="2.4" fill="none"/>';
     default: /* Tanpa aksesoris */
       return "";
   }
+}
+function hairBackSVG(rambut) {
+  const c = HAIR_COLORS[rambut];
+  if (!c) return "";
+  return '<path d="M27 16 Q27 4 50 4 Q73 4 73 16 L74 74 Q68 80 62 74 Q56 80 50 74 Q44 80 38 74 Q32 80 26 74 Z" fill="' + c + '"/>';
+}
+function hairFrontSVG(rambut) {
+  const c = HAIR_COLORS[rambut];
+  if (!c) return "";
+  return '<path d="M29 18 Q30 6 50 6 Q70 6 71 18 Q60 12 50 12 Q40 12 29 18 Z" fill="' + c + '"/>' +
+         '<path d="M29 14 Q26 40 29 72 Q33 66 34 40 Q34 22 33 14 Z" fill="' + c + '"/>' +
+         '<path d="M71 14 Q74 40 71 72 Q67 66 66 40 Q66 22 67 14 Z" fill="' + c + '"/>';
+}
+function backLayerSVG(person) {
+  let s = hairBackSVG(person.rambut);
+  if (person.aksesoris === "Sayap Peri") {
+    s += '<ellipse cx="15" cy="56" rx="13" ry="22" fill="#bfe6ff" opacity=".75" stroke="#7ec8f7" stroke-width="1.6" transform="rotate(-24 15 56)"/>' +
+         '<ellipse cx="85" cy="56" rx="13" ry="22" fill="#bfe6ff" opacity=".75" stroke="#7ec8f7" stroke-width="1.6" transform="rotate(24 85 56)"/>' +
+         '<ellipse cx="19" cy="76" rx="9" ry="14" fill="#d9f2ff" opacity=".7" stroke="#7ec8f7" stroke-width="1.4" transform="rotate(-38 19 76)"/>' +
+         '<ellipse cx="81" cy="76" rx="9" ry="14" fill="#d9f2ff" opacity=".7" stroke="#7ec8f7" stroke-width="1.4" transform="rotate(38 81 76)"/>';
+  }
+  if (person.aksesoris === "Ransel Kecil") {
+    s += '<rect x="24" y="54" width="52" height="32" rx="9" fill="#00b8a9"/>' +
+         '<rect x="44" y="48" width="12" height="7" rx="3" fill="#00897b"/>';
+  }
+  return s;
 }
 function figureSVG(person) {
   const kepala = safeColor(person.warna_kepala, "#f2cd37");
@@ -479,6 +729,7 @@ function figureSVG(person) {
   const celana = safeColor(person.warna_celana, "#0055bf");
   return '' +
   '<svg class="fig-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(person.nama || "warga") + '">' +
+    backLayerSVG(person) +
     /* kaki / celana */
     '<rect x="36" y="88" width="12" height="26" rx="3" fill="' + celana + '"/>' +
     '<rect x="52" y="88" width="12" height="26" rx="3" fill="' + celana + '"/>' +
@@ -495,6 +746,7 @@ function figureSVG(person) {
     /* kepala */
     '<rect x="30" y="10" width="40" height="36" rx="9" fill="' + kepala + '"/>' +
     faceSVG(person.wajah) +
+    hairFrontSVG(person.rambut) +
     hatSVG(person.topi) +
     accessorySVG(person.aksesoris) +
   '</svg>';
@@ -605,25 +857,35 @@ function renderGallery(residents) {
     card.innerHTML = '<div class="fig">' + figureSVG(p) + "</div>" +
       '<div class="g-name">' + esc(p.nama) + "</div>" +
       (p.profesi && p.profesi !== "Belum ada" ? '<div class="g-plot">💼 ' + esc(p.profesi) + "</div>" : "") +
+      (p.aksesoris && p.aksesoris !== "Tanpa aksesoris" ? '<div class="g-plot">🎒 ' + esc(p.aksesoris) + "</div>" : "") +
+      (p.rambut && p.rambut !== "Tanpa rambut" ? '<div class="g-plot">💇 ' + esc(p.rambut) + "</div>" : "") +
       '<div class="g-plot">' + esc(p.petak || "bebas") + "</div>";
     g.appendChild(card);
   });
 }
 
+/* ---------- Live View 3D: mulai setelah data warga termuat ---------- */
+let desa3DStarted = false;
+function startDesa3D(people) {
+  if (desa3DStarted || typeof initDesa3D !== "function") return;
+  desa3DStarted = true;
+  try { initDesa3D(people); } catch (e) { /* 3D gagal tidak boleh merusak halaman */ }
+}
+
 /* ---------- Ambil warga dari server ---------- */
 function loadResidents() {
   if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("GANTI_DENGAN") === 0) {
-    renderMap(SEED_RESIDENTS); renderGallery(SEED_RESIDENTS); return;
+    renderMap(SEED_RESIDENTS); renderGallery(SEED_RESIDENTS); startDesa3D(SEED_RESIDENTS); return;
   }
   fetch(APPS_SCRIPT_URL + "?action=residents")
     .then(function (res) { return res.json(); })
     .then(function (data) {
       const list = Array.isArray(data) ? data : (data && data.residents) || [];
       const clean = list.filter(function (p) { return p && p.nama; });
-      renderMap(clean); renderGallery(clean);
+      renderMap(clean); renderGallery(clean); startDesa3D(clean);
     })
     .catch(function () {
-      renderMap(SEED_RESIDENTS); renderGallery(SEED_RESIDENTS);
+      renderMap(SEED_RESIDENTS); renderGallery(SEED_RESIDENTS); startDesa3D(SEED_RESIDENTS);
     });
 }
 
@@ -691,6 +953,7 @@ function submitResident() {
     warna_celana: state.warna_celana,
     profesi: state.profesi,
     aksesoris: state.aksesoris,
+    rambut: state.rambut,
     petak: petakLabel(state.petak)
   };
 
@@ -729,6 +992,7 @@ buildChips("faceChips", FACES, "wajah");
 buildChips("hatChips", HATS, "topi");
 buildChips("profesiChips", PROFESIS, "profesi");
 buildChips("aksesorisChips", ACCESSORIES, "aksesoris");
+buildChips("rambutChips", HAIRS, "rambut");
 
 document.getElementById("inpNama").addEventListener("input", function (e) {
   state.nama = e.target.value; updatePreview();
@@ -747,6 +1011,1391 @@ buildSwatches("swBaju", PALETTES.baju, "colBaju", "warna_baju");
 buildSwatches("swCelana", PALETTES.celana, "colCelana", "warna_celana");
 document.getElementById("btnTambah").addEventListener("click", submitResident);
 updatePreview();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+/* =====================================================================
+   DESA BATA 3D — live view ala Roblox: dunia 3D third-person, kamera
+   menempel di belakang Jay yang berjalan keliling desa; warga asli dari server
+   tampil sebagai avatar blocky dengan nama melayang di atas kepala,
+   menjalani rutinitas harian antar petak & bangunan.
+   ===================================================================== */
+function initDesa3D(PEOPLE) {
+  const container = document.getElementById("gl3d");
+  const errBox = document.getElementById("glError");
+  function showError(msg) {
+    if (errBox) { errBox.style.display = "block"; errBox.textContent = "⚠️ Tampilan 3D tidak bisa dimuat: " + msg; }
+  }
+  window.addEventListener("error", function (e) { if (e && e.message) showError(e.message); });
+  if (typeof THREE === "undefined") { showError("library 3D gagal dimuat."); return; }
+
+  const stage = document.getElementById("stage");
+  const feedList = document.getElementById("feedList");
+  const hudClock = document.getElementById("hudClock");
+  const hudPhase = document.getElementById("hudPhase");
+
+  /* ----- Dunia simulasi: grid 10 x 12 petak (koordinat simulasi) ----- */
+  const CELL = 64;
+  const W = COLS * CELL, H = ROWS * CELL;         /* 640 x 768 */
+  const S = 0.09;                                  /* skala simulasi -> dunia 3D */
+  const W3 = W * S, H3 = H * S;
+  const AVENUE_Y = [2, 5, 8, 11].map(function (r) { return (r + 0.5) * CELL; });
+  const AVENUE_ROWS = [2, 5, 8, 11];
+  const AVENUE_X = [4.5 * CELL];
+  function cellCenter(rc) { return { x: (rc.c + 0.5) * CELL, y: (rc.r + 0.5) * CELL }; }
+  function nearestAvenueY(y) {
+    let best = AVENUE_Y[0], bd = 1e9;
+    AVENUE_Y.forEach(function (ay) { const d = Math.abs(ay - y); if (d < bd) { bd = d; best = ay; } });
+    return best;
+  }
+  function cellOf(p) {
+    return {
+      r: Math.max(0, Math.min(ROWS - 1, Math.floor(p.y / CELL))),
+      c: Math.max(0, Math.min(COLS - 1, Math.floor(p.x / CELL)))
+    };
+  }
+  /* Rute warga = jalur yang jelas: pencarian jalan (Dijkstra) di grid
+     petak — petak bangunan terlarang dimasuki, jalan desa (avenue) dan
+     gang antar petak diprioritaskan, sel yang menempel bangunan diberi
+     biaya ekstra supaya jalur tidak menyusuri dinding. Titik belok
+     hanya di persimpangan jalur, ruas segaris dipadatkan. */
+  function route(from, to) {
+    const sc = cellOf(from);
+    let gc = cellOf(to);
+    if (blockedCell[gc.r + "," + gc.c]) gc = nearestFreeCell(gc.r, gc.c);
+    const cells = findCells(sc.r, sc.c, gc.r, gc.c);
+    const pts = [{ x: from.x, y: from.y }];
+    if (cells) {
+      for (let i = 1; i < cells.length; i++) {
+        const prevC = cells[i - 1], curC = cells[i], nextC = cells[i + 1];
+        if (nextC && ((prevC.r === curC.r && curC.r === nextC.r) || (prevC.c === curC.c && curC.c === nextC.c))) continue;
+        pts.push(cellCenter(curC));
+      }
+    }
+    pts.push({ x: to.x, y: to.y });
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = out[out.length - 1], b = pts[i];
+      if (Math.hypot(b.x - a.x, b.y - a.y) > 1) out.push(b);
+    }
+    return out;
+  }
+  function toWorld(x, y) { return new THREE.Vector3((x - W / 2) * S, 0, (y - H / 2) * S); }
+
+  const buildingPts = BUILDINGS.map(function (b) {
+    const rc = parsePetak(b.petak);
+    return { b: b, rc: rc, pos: cellCenter(rc) };
+  });
+  const buildingAtKey = {};
+  buildingPts.forEach(function (bp) { buildingAtKey[bp.rc.r + "," + bp.rc.c] = bp; });
+
+  /* ===== Jalur warga & jarak aman dari bangunan ===== */
+  const blockedCell = {};
+  buildingPts.forEach(function (bp) { blockedCell[bp.rc.r + "," + bp.rc.c] = true; });
+  /* Zona aman di sekeliling tiap bangunan (koordinat simulasi): tidak
+     ada warga yang boleh berdiri/berjalan di dalam zona ini. */
+  const keepOuts = buildingPts.map(function (bp) {
+    return {
+      x: bp.pos.x, y: bp.pos.y,
+      half: (bp.b.tipe === "musholla" ? 3.45 : 2.75) / S + 8
+    };
+  });
+  function enterCost(r, c) {
+    let w = (AVENUE_ROWS.indexOf(r) !== -1 || c === 4) ? 0.5 : 1;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (blockedCell[(r + dr) + "," + (c + dc)]) return w + 0.8;
+      }
+    }
+    return w;
+  }
+  function findCells(sr, sc, gr, gc) {
+    if (sr === gr && sc === gc) return [{ r: sr, c: sc }];
+    const dist = {}, prev = {}, closed = {};
+    dist[sr + "," + sc] = 0;
+    const open = [[0, sr, sc]];
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (open.length) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+      const cur = open.splice(bi, 1)[0];
+      const cd = cur[0], r = cur[1], c = cur[2], k = r + "," + c;
+      if (closed[k]) continue;
+      closed[k] = true;
+      if (r === gr && c === gc) break;
+      for (let di = 0; di < DIRS.length; di++) {
+        const nr = r + DIRS[di][0], nc = c + DIRS[di][1];
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        const nk = nr + "," + nc;
+        if (blockedCell[nk] || closed[nk]) continue;
+        const nd = cd + enterCost(nr, nc);
+        if (dist[nk] === undefined || nd < dist[nk]) {
+          dist[nk] = nd; prev[nk] = k; open.push([nd, nr, nc]);
+        }
+      }
+    }
+    if (dist[gr + "," + gc] === undefined) return null;
+    const cells = [];
+    let k = gr + "," + gc;
+    while (k) {
+      const parts = k.split(",");
+      cells.push({ r: Number(parts[0]), c: Number(parts[1]) });
+      k = prev[k];
+    }
+    cells.reverse();
+    return cells;
+  }
+  function nearestFreeCell(r, c) {
+    for (let rad = 1; rad < 6; rad++) {
+      for (let dr = -rad; dr <= rad; dr++) {
+        for (let dc = -rad; dc <= rad; dc++) {
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== rad) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+          if (!blockedCell[nr + "," + nc]) return { r: nr, c: nc };
+        }
+      }
+    }
+    return { r: r, c: c };
+  }
+  /* Titik berdiri menyebar mengelilingi `base`, divalidasi selalu di
+     luar zona aman semua bangunan — warga berkumpul di depan bangunan,
+     tidak menempel dinding. */
+  function standPoint(base, seed, rMin, rVar) {
+    function outsideAll(p, pad) {
+      for (let i = 0; i < keepOuts.length; i++) {
+        const k = keepOuts[i];
+        if (Math.abs(p.x - k.x) < k.half + pad && Math.abs(p.y - k.y) < k.half + pad) return false;
+      }
+      return true;
+    }
+    for (let tries = 0; tries < 14; tries++) {
+      const ang = seed * 2.39996 + tries * 1.7 + Math.random() * 0.6;
+      const rad = rMin + (seed % 4) * rVar + Math.random() * 4;
+      const p = {
+        x: Math.max(14, Math.min(W - 14, base.x + Math.cos(ang) * rad)),
+        y: Math.max(14, Math.min(H - 14, base.y + Math.sin(ang) * rad))
+      };
+      if (outsideAll(p, 3)) return p;
+    }
+    for (let i = 0; i < keepOuts.length; i++) {
+      const k = keepOuts[i];
+      if (Math.abs(base.x - k.x) < 2 && Math.abs(base.y - k.y) < 2) {
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (let di = 0; di < dirs.length; di++) {
+          const p = {
+            x: Math.max(14, Math.min(W - 14, k.x + dirs[di][0] * (k.half + 10))),
+            y: Math.max(14, Math.min(H - 14, k.y + dirs[di][1] * (k.half + 10)))
+          };
+          if (outsideAll(p, 3)) return p;
+        }
+      }
+    }
+    return { x: base.x, y: nearestAvenueY(base.y) };
+  }
+  /* Dorong warga keluar dari zona aman bangunan (dipakai tiap frame
+     sesudah dorongan antar warga, supaya tak ada yang menabrak dinding). */
+  function keepOutOfBuildings(a) {
+    for (let i = 0; i < keepOuts.length; i++) {
+      const k = keepOuts[i];
+      const dx = a.x - k.x, dy = a.y - k.y;
+      if (Math.abs(dx) < k.half && Math.abs(dy) < k.half) {
+        const px = k.half - Math.abs(dx), py = k.half - Math.abs(dy);
+        if (px < py) a.x = k.x + (dx >= 0 ? k.half : -k.half);
+        else a.y = k.y + (dy >= 0 ? k.half : -k.half);
+      }
+    }
+  }
+
+  /* ================= RENDERER & SCENE ================= */
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (err) { showError("WebGL tidak tersedia di perangkat ini."); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  else if ("outputEncoding" in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9fd9f6);
+  scene.fog = new THREE.Fog(0x9fd9f6, 95, 230);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
+
+  const hemi = new THREE.HemisphereLight(0xcfeaff, 0x69a843, 0.75);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 1.15);
+  sun.position.set(48, 70, 30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -62; sun.shadow.camera.right = 62;
+  sun.shadow.camera.top = 62; sun.shadow.camera.bottom = -62;
+  sun.shadow.camera.near = 10; sun.shadow.camera.far = 200;
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    renderer.setSize(rect.width, rect.height, false);
+    camera.aspect = rect.width / rect.height;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+
+  /* ================= MATERIAL & HELPER ================= */
+  function lam(color, extra) {
+    /* PENTING: jangan assign m.emissive = <angka> — itu menimpa objek
+       THREE.Color dengan number sehingga emissive.setHex() melempar error.
+       Semua properti ekstra dilewatkan lewat params konstruktor (setValues
+       three.js memanggil .set() pada properti Color), lalu emissive dipasang
+       ulang secara eksplisit lewat setHex agar dijamin tetap objek Color. */
+    const params = { color: color };
+    if (extra) for (const k in extra) params[k] = extra[k];
+    const m = new THREE.MeshLambertMaterial(params);
+    if (extra && typeof extra.emissive === "number" && m.emissive && typeof m.emissive.setHex === "function") {
+      m.emissive.setHex(extra.emissive);
+    }
+    return m;
+  }
+  const winMat = lam(0xbfe6ff, { emissive: 0x000000 });
+  /* Klon material jendela per bangunan (untuk efek memudar) — cahaya
+     jendela sore/senja harus diterapkan ke semua klon ini juga. */
+  const winClones = [];
+
+  /* ===== Penghalang yang bisa memudar (bangunan, atap, pohon, dll) =====
+     Setiap objek yang berpotensi menghalangi garis pandang kamera ke
+     sosok bidikan didaftarkan di sini: materialnya diklon per objek
+     (banyak material dipakai bersama antar objek) supaya memudarnya
+     tidak menular ke objek lain, dan semua mesh-nya dikumpulkan untuk
+     di-raycast tiap frame oleh updateOcclusionFade. */
+  const fadeables = [];
+  const occluderMeshes = [];
+  function registerFadeable(root) {
+    const entry = { root: root, mats: [], meshes: [], fade: 1, fadeTarget: 1, shadowOff: false };
+    const cloneMap = new Map();
+    root.traverse(function (node) {
+      if (!node.isMesh) return;
+      entry.meshes.push(node);
+      node.userData.fadeEntry = entry;
+      node.userData.cast0 = node.castShadow;
+      occluderMeshes.push(node);
+      if (node.material && node.material.isMeshLambertMaterial) {
+        if (!cloneMap.has(node.material)) {
+          const cm = node.material.clone();
+          cloneMap.set(node.material, cm);
+          entry.mats.push(cm);
+          if (node.material === winMat) winClones.push(cm);
+        }
+        node.material = cloneMap.get(node.material);
+      }
+    });
+    fadeables.push(entry);
+    return entry;
+  }
+  function box(parent, w, h, d, mat, x, y, z) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function shadeNum(hex, f) {
+    const n = parseInt(String(hex).slice(1), 16);
+    const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * f)));
+    const g = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * f)));
+    const b = Math.max(0, Math.min(255, Math.round((n & 255) * f)));
+    return (r << 16) | (g << 8) | b;
+  }
+  /* Atap pelana (prisma segitiga) — punggung atap sejajar sumbu x */
+  function gableRoof(w, d, h, mat) {
+    const hw = w / 2, hd = d / 2;
+    const A = [-hw, 0, -hd], B = [hw, 0, -hd], C = [hw, 0, hd], D = [-hw, 0, hd], E = [-hw, h, 0], F = [hw, h, 0];
+    const tris = [D, C, F, D, F, E, B, A, E, B, E, F, A, D, E, C, B, F];
+    const pos = [];
+    tris.forEach(function (p) { pos.push(p[0], p[1], p[2]); });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  function roundRectPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  /* Label melayang ala Roblox: sprite teks dengan pil gelap */
+  function makeLabel(text, opts) {
+    opts = opts || {};
+    const fs = opts.fontSize || 42;
+    const meas = document.createElement("canvas").getContext("2d");
+    meas.font = "700 " + fs + "px 'Segoe UI', system-ui, sans-serif";
+    const tw = Math.ceil(meas.measureText(text).width);
+    const cv = document.createElement("canvas");
+    cv.width = tw + 44; cv.height = fs + 30;
+    const c = cv.getContext("2d");
+    roundRectPath(c, 3, 3, cv.width - 6, cv.height - 6, (cv.height - 6) / 2);
+    c.fillStyle = opts.bg || "rgba(20,28,36,0.78)";
+    c.fill();
+    c.font = "700 " + fs + "px 'Segoe UI', system-ui, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = opts.fg || "#ffffff";
+    c.fillText(text, cv.width / 2, cv.height / 2 + 2);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.minFilter = THREE.LinearFilter;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    const hWorld = opts.height || 0.52;
+    sp.scale.set(hWorld * cv.width / cv.height, hWorld, 1);
+    return sp;
+  }
+
+  /* ================= TANAH, JALAN, PETAK ================= */
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+  const groundFar = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), lam(0x69b84e));
+  groundFar.rotation.x = -Math.PI / 2; groundFar.position.y = -0.32;
+  groundFar.receiveShadow = true;
+  worldGroup.add(groundFar);
+  const base = box(worldGroup, W3 + 5, 0.32, H3 + 5, lam(0x7cc657), 0, -0.16, 0);
+  base.castShadow = false;
+  const cell3 = CELL * S;
+  const plotMats = [lam(0x84cf58), lam(0x7ec850), lam(0xa5dd77)];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const key = r + "," + c;
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(cell3 - 0.3, cell3 - 0.3),
+        buildingAtKey[key] ? plotMats[2] : plotMats[(r + c) % 2]);
+      p.rotation.x = -Math.PI / 2;
+      const wp = toWorld((c + 0.5) * CELL, (r + 0.5) * CELL);
+      p.position.set(wp.x, 0.012, wp.z);
+      p.receiveShadow = true;
+      worldGroup.add(p);
+    }
+  }
+  const roadMat = lam(0xc9a06c);
+  AVENUE_Y.forEach(function (ay) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(W3 + 4, 14 * S + 0.25), roadMat);
+    p.rotation.x = -Math.PI / 2;
+    const wp = toWorld(W / 2, ay);
+    p.position.set(wp.x, 0.025, wp.z);
+    p.receiveShadow = true;
+    worldGroup.add(p);
+  });
+  AVENUE_X.forEach(function (ax) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(14 * S + 0.25, H3 + 4), roadMat);
+    p.rotation.x = -Math.PI / 2;
+    const wp = toWorld(ax, H / 2);
+    p.position.set(wp.x, 0.025, wp.z);
+    p.receiveShadow = true;
+    worldGroup.add(p);
+  });
+  /* Jalan setapak: jalur tanah dari tiap bangunan menuju jalan desa
+     terdekat — jalur yang diikuti warga saat datang & pulang. */
+  const pathMat = lam(0xd9bd8a);
+  buildingPts.forEach(function (bp) {
+    const ay = nearestAvenueY(bp.pos.y);
+    const len = Math.abs(ay - bp.pos.y);
+    if (len < CELL * 0.6) return;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(11 * S, len * S), pathMat);
+    p.rotation.x = -Math.PI / 2;
+    const wp = toWorld(bp.pos.x, (bp.pos.y + ay) / 2);
+    p.position.set(wp.x, 0.02, wp.z);
+    p.receiveShadow = true;
+    worldGroup.add(p);
+  });
+
+  /* ================= POHON ================= */
+  const trunkMat = lam(0x8a4b2a);
+  const leafMats = [lam(0x3e8e2f), lam(0x4da637), lam(0x55b83e)];
+  function makeTree(s) {
+    const g = new THREE.Group();
+    box(g, 0.3, 1.15, 0.3, trunkMat, 0, 0.57, 0);
+    const lm = leafMats[Math.floor(Math.random() * leafMats.length)];
+    box(g, 1.55, 1.15, 1.55, lm, 0, 1.75, 0);
+    box(g, 1.05, 0.95, 1.05, lm, 0, 2.7, 0);
+    g.scale.setScalar(s || 1);
+    return g;
+  }
+  for (let i = 0; i < 34; i++) {
+    const edge = i % 4;
+    let wx, wy;
+    if (edge === 0) { wx = -30 - (i * 53) % 40; wy = (i * 197) % H; }
+    else if (edge === 1) { wx = W + 30 + (i * 41) % 40; wy = (i * 149) % H; }
+    else if (edge === 2) { wy = -30 - (i * 31) % 40; wx = (i * 173) % W; }
+    else { wy = H + 30 + (i * 67) % 40; wx = (i * 131) % W; }
+    const wp = toWorld(wx, wy);
+    const tr = makeTree(0.9 + (i % 5) * 0.16);
+    tr.position.set(wp.x, 0, wp.z);
+    tr.rotation.y = (i * 1.7) % Math.PI;
+    /* Pohon juga penghalang kamera: daftarkan supaya ikut memudar
+       lewat raycast bila berada di antara kamera dan Jay. */
+    registerFadeable(tr);
+    worldGroup.add(tr);
+  }
+
+  /* ================= BANGUNAN 3D ================= */
+  const wallMat = lam(0xf3e2c7);
+  const doorMat = lam(0x6b3a1e);
+  /* Rintangan kamera: volume tiap bangunan (pusat dunia, setengah lebar
+     tapak termasuk lisplang atap, dan tinggi puncak) — dipakai kamera 360°
+     supaya tidak pernah masuk / tertutup bangunan saat mengelilingi Jay. */
+  const obstacles = [];
+  function buildBuilding(bp) {
+    const g = new THREE.Group();
+    const wp = toWorld(bp.pos.x, bp.pos.y);
+    g.position.set(wp.x, 0, wp.z);
+    const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f" };
+    const roofMat = lam(parseInt(String(bp.b.roof || ROOF_BY_TIPE[bp.b.tipe] || "#c91a09").slice(1), 16));
+    const BW = 4.7, BD = 4.7;
+    let topY = 3;
+    if (bp.b.tipe === "taman") {
+      [[-1.5, -1.4], [1.4, -1.5], [0.2, 0.4], [-1.7, 1.2], [1.8, 1.4]].forEach(function (tp, i) {
+        const tr = makeTree(0.85 + (i % 3) * 0.18);
+        tr.position.set(tp[0], 0, tp[1]);
+        g.add(tr);
+      });
+      const pond = new THREE.Mesh(new THREE.CircleGeometry(1.05, 22), lam(0x4db2ff));
+      pond.rotation.x = -Math.PI / 2; pond.position.set(0.9, 0.04, 0.9);
+      pond.receiveShadow = true;
+      g.add(pond);
+      box(g, 1.5, 0.14, 0.42, lam(0xa05c33), -0.9, 0.42, 1.5);
+      box(g, 0.14, 0.42, 0.42, lam(0x6b3a1e), -1.55, 0.21, 1.5);
+      box(g, 0.14, 0.42, 0.42, lam(0x6b3a1e), -0.25, 0.21, 1.5);
+      topY = 3.1;
+    } else {
+      const HGT = { rumah: 2.9, warung: 2.6, penginapan: 4.1, pasar: 2.5, musholla: 3.0, perumahan: 3.2, posronda: 2.2 }[bp.b.tipe] || 2.9;
+      box(g, BW, HGT, BD, wallMat, 0, HGT / 2, 0);
+      box(g, BW + 0.08, 0.34, BD + 0.08, lam(0xc91a09), 0, HGT - 0.17, 0);
+      box(g, 0.9, 1.55, 0.1, doorMat, 0.7, 0.78, BD / 2 + 0.03);
+      const w1 = box(g, 0.85, 0.85, 0.08, winMat, -1.25, HGT * 0.58, BD / 2 + 0.03); w1.castShadow = false;
+      const w2 = box(g, 0.08, 0.85, 0.85, winMat, BW / 2 + 0.03, HGT * 0.58, -0.9); w2.castShadow = false;
+      const w3 = box(g, 0.85, 0.85, 0.08, winMat, 1.5, HGT * 0.58, -BD / 2 - 0.03); w3.castShadow = false;
+      if (bp.b.tipe === "musholla") {
+        box(g, BW + 0.55, 0.26, BD + 0.55, roofMat, 0, HGT + 0.13, 0);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.55, 22, 13, 0, Math.PI * 2, 0, Math.PI / 2), roofMat);
+        dome.position.y = HGT + 0.26; dome.castShadow = true;
+        g.add(dome);
+        const fin = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), lam(0xffd23f, { emissive: 0x664d00 }));
+        fin.position.y = HGT + 2.05; g.add(fin);
+        box(g, 0.12, 0.5, 0.12, lam(0xffd23f), 0, HGT + 1.72, 0);
+        box(g, 0.72, 4.9, 0.72, wallMat, -BW / 2 - 0.55, 2.45, -BD / 2 + 0.4);
+        const mdome = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), roofMat);
+        mdome.position.set(-BW / 2 - 0.55, 4.9, -BD / 2 + 0.4); mdome.castShadow = true;
+        g.add(mdome);
+        topY = HGT + 2.5;
+      } else if (bp.b.tipe === "penginapan") {
+        box(g, BW + 0.55, 0.28, BD + 0.55, roofMat, 0, HGT + 0.14, 0);
+        const gr = gableRoof(2.6, 2.6, 0.8, roofMat);
+        gr.position.y = HGT + 0.28; g.add(gr);
+        topY = HGT + 1.35;
+      } else if (bp.b.tipe === "pasar") {
+        box(g, BW + 0.55, 0.26, BD + 0.55, roofMat, 0, HGT + 0.13, 0);
+        const awn = box(g, BW + 1.1, 0.12, 1.5, roofMat, 0, 1.95, BD / 2 + 0.65);
+        awn.rotation.x = -0.16;
+        box(g, 0.75, 1.0, 0.75, lam(0xe2571e), -1.4, 0.5, BD / 2 + 0.75);
+        box(g, 0.75, 0.8, 0.75, lam(0xffd23f), -0.4, 0.4, BD / 2 + 0.75);
+        topY = HGT + 0.55;
+      } else {
+        const gr = gableRoof(BW + 0.6, BD + 0.6, 1.55, roofMat);
+        gr.position.y = HGT; g.add(gr);
+        if (bp.b.tipe === "warung") {
+          const awn = box(g, BW + 0.9, 0.12, 1.4, roofMat, 0, 1.9, BD / 2 + 0.6);
+          awn.rotation.x = -0.16;
+          box(g, 1.6, 0.12, 0.8, lam(0xa05c33), -1.2, 0.95, BD / 2 + 0.85);
+          box(g, 0.12, 0.95, 0.12, lam(0x6b3a1e), -1.9, 0.47, BD / 2 + 0.85);
+          box(g, 0.12, 0.95, 0.12, lam(0x6b3a1e), -0.5, 0.47, BD / 2 + 0.85);
+        }
+        topY = HGT + 1.75;
+      }
+    }
+    const label = makeLabel(bp.b.nama, { height: 0.58, bg: "rgba(34,48,60,0.85)", fontSize: 40 });
+    label.position.y = topY + 0.75;
+    g.add(label);
+    obstacles.push({
+      x: wp.x, z: wp.z,
+      half: bp.b.tipe === "musholla" ? 3.45 : 2.75,
+      top: bp.b.tipe === "taman" ? 3.9 : topY
+    });
+    /* Material bangunan diklon per bangunan & seluruh mesh-nya
+       didaftarkan sebagai penghalang yang bisa memudar lewat raycast
+       kamera -> Jay (lihat registerFadeable & updateOcclusionFade),
+       supaya bangunan yang menghalangi pandangan dibuat transparan
+       TANPA ikut memudarkan bangunan lain. Label sprite tidak ikut
+       memudar. */
+    registerFadeable(g);
+    worldGroup.add(g);
+    return g;
+  }
+  buildingPts.forEach(buildBuilding);
+
+  /* ================= AVATAR BLOCKY WARGA ================= */
+  function faceTexture(person) {
+    const cv = document.createElement("canvas");
+    cv.width = 128; cv.height = 128;
+    const c = cv.getContext("2d");
+    c.fillStyle = safeColor(person.warna_kepala, "#ffd9a0");
+    c.fillRect(0, 0, 128, 128);
+    const ink = "#22303c";
+    c.fillStyle = ink; c.strokeStyle = ink; c.lineWidth = 5; c.lineCap = "round";
+    function eye(x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    function smile(y, w) { c.beginPath(); c.arc(64, y, w, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); }
+    function blush() {
+      c.fillStyle = "rgba(244,140,140,0.75)";
+      c.beginPath(); c.arc(34, 76, 9, 0, 7); c.fill();
+      c.beginPath(); c.arc(94, 76, 9, 0, 7); c.fill();
+      c.fillStyle = ink;
+    }
+    switch (person.wajah) {
+      case "Kaget": case "Kaget Banget":
+        eye(46, 56, person.wajah === "Kaget Banget" ? 9 : 7); eye(82, 56, person.wajah === "Kaget Banget" ? 9 : 7);
+        c.beginPath(); c.ellipse(64, 92, 8, 11, 0, 0, 7); c.fill(); break;
+      case "Santai": case "Ngantuk":
+        c.beginPath(); c.moveTo(36, 56); c.quadraticCurveTo(46, 63, 56, 56); c.stroke();
+        c.beginPath(); c.moveTo(72, 56); c.quadraticCurveTo(82, 63, 92, 56); c.stroke();
+        if (person.wajah === "Ngantuk") { c.beginPath(); c.ellipse(64, 90, 9, 6, 0, 0, 7); c.fill(); }
+        else smile(74, 13); break;
+      case "Kalem":
+        eye(46, 58, 5); eye(82, 58, 5);
+        c.beginPath(); c.moveTo(54, 90); c.quadraticCurveTo(64, 95, 74, 90); c.stroke(); break;
+      case "Serius":
+        c.beginPath(); c.moveTo(36, 44); c.lineTo(56, 44); c.stroke();
+        c.beginPath(); c.moveTo(72, 44); c.lineTo(92, 44); c.stroke();
+        eye(46, 58, 5.5); eye(82, 58, 5.5);
+        c.beginPath(); c.moveTo(52, 92); c.lineTo(76, 92); c.stroke(); break;
+      case "Semangat": case "Tertawa": case "Tertawa Lebar":
+        c.beginPath(); c.moveTo(36, 58); c.quadraticCurveTo(46, 48, 56, 58); c.stroke();
+        c.beginPath(); c.moveTo(72, 58); c.quadraticCurveTo(82, 48, 92, 58); c.stroke();
+        c.beginPath(); c.arc(64, 74, 17, 0.1 * Math.PI, 0.9 * Math.PI); c.closePath(); c.fill();
+        blush(); break;
+      case "Cemberut":
+        c.beginPath(); c.moveTo(36, 44); c.lineTo(54, 52); c.stroke();
+        c.beginPath(); c.moveTo(92, 44); c.lineTo(74, 52); c.stroke();
+        eye(46, 62, 5.5); eye(82, 62, 5.5);
+        c.beginPath(); c.arc(64, 102, 12, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); break;
+      default: /* Senyum & lainnya */
+        eye(46, 56, 6); eye(82, 56, 6);
+        smile(72, 15); blush();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.minFilter = THREE.LinearFilter;
+    return tex;
+  }
+  function makeAvatar(person, isJay) {
+    const g = new THREE.Group();
+    const kepala = lam(parseInt(safeColor(person.warna_kepala, "#ffd9a0").slice(1), 16));
+    const baju = lam(parseInt(safeColor(person.warna_baju, "#c91a09").slice(1), 16));
+    const celana = lam(parseInt(safeColor(person.warna_celana, "#0055bf").slice(1), 16));
+    function limb(mat, w, h, d, px, py) {
+      const pivot = new THREE.Group();
+      pivot.position.set(px, py, 0);
+      const m = box(pivot, w, h, d, mat, 0, -h / 2 + 0.04, 0);
+      m.castShadow = true;
+      g.add(pivot);
+      return pivot;
+    }
+    const legL = limb(celana, 0.34, 0.8, 0.4, -0.21, 0.8);
+    const legR = limb(celana, 0.34, 0.8, 0.4, 0.21, 0.8);
+    box(g, 0.98, 0.88, 0.52, baju, 0, 1.24, 0);
+    const armL = limb(baju, 0.3, 0.8, 0.36, -0.65, 1.62);
+    const armR = limb(baju, 0.3, 0.8, 0.36, 0.65, 1.62);
+    box(armL, 0.3, 0.2, 0.36, kepala, 0, -0.82, 0);
+    box(armR, 0.3, 0.2, 0.36, kepala, 0, -0.82, 0);
+    /* kepala kotak dengan wajah di sisi depan (+z) */
+    const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture(person) });
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.74, 0.74),
+      [kepala, kepala, kepala, kepala, faceMat, kepala]);
+    head.position.y = 2.06;
+    head.castShadow = true;
+    g.add(head);
+    const topi = person.topi;
+    if (topi === "Peci" || topi === "Peci Hitam") {
+      box(g, 0.86, 0.3, 0.8, lam(topi === "Peci Hitam" ? 0x111111 : 0x22303c), 0, 2.56, 0);
+    } else if (topi === "Kerudung") {
+      box(g, 0.92, 0.3, 0.86, lam(0x7b4fa6), 0, 2.5, 0);
+      box(g, 0.92, 0.78, 0.18, lam(0x7b4fa6), 0, 2.08, -0.36);
+      box(g, 0.16, 0.7, 0.8, lam(0x7b4fa6), -0.44, 2.1, 0);
+      box(g, 0.16, 0.7, 0.8, lam(0x7b4fa6), 0.44, 2.1, 0);
+    } else if (topi === "Caping") {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.88, 0.42, 18), lam(0xe3c878));
+      cone.position.y = 2.62; cone.castShadow = true; g.add(cone);
+    } else if (topi === "Topi Jerami") {
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.07, 18), lam(0xe3c878));
+      brim.position.y = 2.46; brim.castShadow = true; g.add(brim);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.5, 0.3, 14), lam(0xecd28a));
+      top.position.y = 2.6; g.add(top);
+    } else if (topi === "Mahkota") {
+      box(g, 0.82, 0.26, 0.82, lam(0xffd23f, { emissive: 0x554400 }), 0, 2.56, 0);
+      [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]].forEach(function (sp) {
+        box(g, 0.16, 0.24, 0.16, lam(0xffd23f), sp[0], 2.78, sp[1]);
+      });
+    } else if (topi === "Helm") {
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xffb300));
+      helm.position.y = 2.4; helm.castShadow = true; g.add(helm);
+    } else if (topi === "Topi") {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.47, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xc91a09));
+      cap.position.y = 2.42; cap.castShadow = true; g.add(cap);
+      box(g, 0.55, 0.07, 0.4, lam(0xa31306), 0, 2.44, 0.55);
+    } else if (topi === "Bandana") {
+      box(g, 0.84, 0.24, 0.78, lam(0x1e88e5), 0, 2.5, 0);
+    } else {
+      box(g, 0.82, 0.18, 0.76, lam(0x4a2f1d), 0, 2.48, 0);
+    }
+    let glow = null;
+    if (isJay) {
+      /* kamera kecil dipegang Jay */
+      box(g, 0.36, 0.26, 0.22, lam(0x22303c), 0.3, 1.32, 0.42);
+      const rec = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), lam(0xff3b30, { emissive: 0xaa0000 }));
+      rec.position.set(0.2, 1.42, 0.54); g.add(rec);
+      /* Penanda Jay: lingkaran cahaya emas besar di bawah kaki Jay —
+         cakram cahaya lembut + cincin terang berdenyut (dianimasikan
+         di loop utama) supaya Jay selalu gampang dikenali dari segala
+         sisi kamera 360°. */
+      glow = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.18, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.34, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03;
+      glow.add(disc);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.46, 34),
+        new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
+      glow.add(ring);
+      g.add(glow);
+    }
+    /* cincin sorot pencarian (merah) + panah di atas kepala */
+    const sRing = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.2, 30),
+      new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+    sRing.rotation.x = -Math.PI / 2; sRing.position.y = 0.05; sRing.visible = false;
+    g.add(sRing);
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), lam(0xff3b30, { emissive: 0x770000 }));
+    arrow.rotation.x = Math.PI; arrow.position.y = 3.55; arrow.visible = false;
+    g.add(arrow);
+    const label = makeLabel(isJay ? "Jay 🎥" : person.nama, {
+      height: 0.5, bg: isJay ? "rgba(194,24,9,0.88)" : "rgba(20,28,36,0.72)", fontSize: 40
+    });
+    label.position.y = 3.05;
+    g.add(label);
+    return { group: g, legL: legL, legR: legR, armL: armL, armR: armR, label: label, sRing: sRing, arrow: arrow, glow: glow };
+  }
+
+  /* ----- Agen warga (rutinitas harian) ----- */
+  const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa" };
+  const DESTS = BUILDINGS.map(function (b) { return { nama: b.nama, verb: DEST_VERB[b.tipe] || "lagi berkunjung", key: b.petak }; });
+  const destPos = {};
+  DESTS.forEach(function (d) { destPos[d.nama] = cellCenter(parsePetak(d.key)); });
+  const PROFESI_SPOT = {
+    "Petani": "Taman", "Pedagang": "Pasar", "Penjaga Warung": "Warung Kopi",
+    "Guru": "Penginapan", "Tukang": "Rumah Jay", "Pengrajin": "Pasar", "Nelayan": "Taman"
+  };
+  const taken = {};
+  PEOPLE.forEach(function (p) { const rc = parsePetak(p.petak); if (rc) taken[rc.r + "," + rc.c] = true; });
+  BUILDINGS.forEach(function (b) { const rc = parsePetak(b.petak); if (rc) taken[rc.r + "," + rc.c] = true; });
+  const freePlots = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    if (!taken[r + "," + c]) freePlots.push({ r: r, c: c });
+
+  let freeIdx = 0;
+  const agents = PEOPLE.map(function (p, i) {
+    let rc = parsePetak(p.petak);
+    if (!rc && freeIdx < freePlots.length) rc = freePlots[freeIdx++];
+    if (!rc) rc = { r: 11, c: i % COLS };
+    const home = cellCenter(rc);
+    /* Warga yang petaknya berisi bangunan (Jay di Rumah Jay, Bebek di
+       Warung Kopi, Doni di Taman, Rizky di Penginapan, Rochmat di Pasar,
+       Malik di Musholla) berdiri di titik aman di depan bangunannya —
+       bukan di tengah bangunan. */
+    const homeStand = blockedCell[rc.r + "," + rc.c] ? standPoint(home, i, 40, 6) : home;
+    return {
+      p: p, idx: i, home: home, homeStand: homeStand, homeRc: rc,
+      x: home.x + (Math.random() - 0.5) * 34, y: home.y + (Math.random() - 0.5) * 34,
+      state: "idle", timer: 1 + Math.random() * 14, path: [], seg: 0,
+      speed: 26 + Math.random() * 15, phase: Math.random() * Math.PI * 2,
+      destName: "", act: "", heading: Math.random() * Math.PI * 2, headingT: 0,
+      vis: null
+    };
+  });
+  const byName = {};
+  agents.forEach(function (a) { if (!byName[a.p.nama]) byName[a.p.nama] = a; });
+  const jayAgent = byName["Jay"] || agents[0];
+  jayAgent.isJay = true;
+  jayAgent.speed = 36;
+  jayAgent.timer = 0.6;
+  jayAgent.patrolIdx = 0;
+  agents.forEach(function (a) {
+    a.vis = makeAvatar(a.p, !!a.isJay);
+    a.headingT = a.heading;
+    keepOutOfBuildings(a);
+    const wp = toWorld(a.x, a.y);
+    a.vis.group.position.set(wp.x, 0, wp.z);
+    scene.add(a.vis.group);
+  });
+
+  /* Titik kumpul dibuat menyebar mengelilingi tujuan (slot cincin per warga,
+     sudut emas + radius berjenjang) supaya warga tidak menumpuk mepet di
+     satu titik yang sama saat sampai di bangunan / rumah warga lain. */
+  function spreadPos(a, base, rMin, rVar) {
+    return standPoint(base, a.idx || 0, rMin, rVar);
+  }
+  /* ===== Patroli Jay: HANYA lewat jalan desa & area terbuka =====
+     Titik-titik patroli semuanya di tengah jalan desa (avenue) atau
+     lahan terbuka, jauh dari tapak semua bangunan (cek: keepOut
+     bangunan terdekat berjarak >18 satuan simulasi dari tiap ruas),
+     supaya orbit kamera 360° di sekeliling Jay jarang terhalang.
+     Ruas antar titik selalu segaris sumbu (menyusuri jalan). */
+  const JAY_PATROL = [
+    { x: 100, y: 352, label: "jalan barat desa" },
+    { x: 470, y: 352, label: "jalan dekat Penginapan" },
+    { x: 470, y: 544, label: "jalan timur desa" },
+    { x: 288, y: 544, label: "perempatan jalan desa" },
+    { x: 288, y: 736, label: "jalan selatan desa" },
+    { x: 100, y: 736, label: "jalan barat daya desa" }
+  ];
+  function pickDest(a) {
+    const roll = Math.random();
+    if (a.p.profesi && PROFESI_SPOT[a.p.profesi] && roll < 0.45) {
+      const d = DESTS.filter(function (x) { return x.nama === PROFESI_SPOT[a.p.profesi]; })[0];
+      return { pos: spreadPos(a, destPos[d.nama], 46, 7), label: d.nama, verb: d.verb };
+    }
+    if (roll < 0.72) {
+      const d = DESTS[Math.floor(Math.random() * DESTS.length)];
+      return { pos: spreadPos(a, destPos[d.nama], 46, 7), label: d.nama, verb: d.verb };
+    }
+    let other = agents[Math.floor(Math.random() * agents.length)];
+    if (other === a) other = byName["Jay"] || agents[0];
+    return { pos: spreadPos(a, other.homeStand, 22, 6), label: "rumah " + other.p.nama, verb: "lagi main ke rumah " + other.p.nama };
+  }
+
+  /* ----- Radio desa (feed aktivitas) ----- */
+  const feedItems = [];
+  let simMinutes = 7 * 60;
+  function fmtClock(mins) {
+    const h = Math.floor(mins / 60) % 24, m = Math.floor(mins % 60);
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+  function pushFeed(html) {
+    feedItems.unshift({ t: simMinutes, html: html });
+    if (feedItems.length > 5) feedItems.pop();
+    feedList.innerHTML = feedItems.map(function (f) {
+      return '<li><span class="ftime">' + fmtClock(f.t) + "</span>" + f.html + "</li>";
+    }).join("");
+  }
+
+  /* ----- Simulasi waktu: 1 hari desa = 6 menit nyata (05.30–19.00) ----- */
+  const DAY_START = 5.5 * 60, DAY_END = 19 * 60;
+  const MIN_PER_SEC = (DAY_END - DAY_START) / 360;
+  const PHASES = {
+    "Pagi":  { bg: new THREE.Color(0xa8dcff), sun: 1.08, hemi: 0.72, glow: false },
+    "Siang": { bg: new THREE.Color(0x8fd4ff), sun: 1.28, hemi: 0.82, glow: false },
+    "Sore":  { bg: new THREE.Color(0xffd9a0), sun: 1.0,  hemi: 0.64, glow: true },
+    "Senja": { bg: new THREE.Color(0xffa26b), sun: 0.78, hemi: 0.5,  glow: true }
+  };
+  function phaseOf(mins) {
+    if (mins < 10 * 60) return "Pagi";
+    if (mins < 14.5 * 60) return "Siang";
+    if (mins < 17.5 * 60) return "Sore";
+    return "Senja";
+  }
+
+  /* ----- Update agen ----- */
+  function startTrip(a) {
+    if (a.isJay) {
+      /* Jay tidak lagi berhenti di depan bangunan: patrolinya murni
+         menyusuri jalan desa dari titik terbuka ke titik terbuka. */
+      const wp = JAY_PATROL[jayAgent.patrolIdx % JAY_PATROL.length];
+      jayAgent.patrolIdx++;
+      a.path = [{ x: a.x, y: a.y }, { x: wp.x, y: wp.y }];
+      a.seg = 1;
+      a.state = "walk";
+      a.destName = wp.label; a.act = "lagi patroli keliling desa";
+      a.afterArrive = "activity";
+      pushFeed("🎥 <b>Jay</b> patroli ke " + esc(wp.label) + " lewat jalan desa — kamera 360° terus berputar mengelilinginya!");
+      return;
+    }
+    const d = pickDest(a);
+    a.path = route({ x: a.x, y: a.y }, d.pos);
+    a.seg = 1;
+    a.state = "walk";
+    a.destName = d.label; a.act = d.verb;
+    a.afterArrive = "activity";
+    pushFeed(a.isJay
+      ? "🎥 <b>Jay</b> berjalan ke " + esc(d.label) + " — kamera 360° terus berputar mengelilinginya!"
+      : "<b>" + esc(a.p.nama) + "</b> berangkat ke " + esc(d.label) + " 🚶");
+  }
+  function updateAgent(a, dt) {
+    a.timer -= dt;
+    if (a.state === "idle") {
+      if (a.timer <= 0) startTrip(a);
+    } else if (a.state === "activity") {
+      if (a.timer <= 0) {
+        if (a.isJay) { startTrip(a); return; }
+        a.path = route({ x: a.x, y: a.y }, a.homeStand);
+        a.seg = 1; a.state = "walk"; a.afterArrive = "home";
+      }
+    } else if (a.state === "walk") {
+      const target = a.path[a.seg];
+      if (!target) { a.state = "idle"; a.timer = a.isJay ? 0.8 : 2 + Math.random() * 8; return; }
+      const dx = target.x - a.x, dy = target.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const step = a.speed * dt;
+      if (dist <= step) {
+        a.x = target.x; a.y = target.y; a.seg++;
+        if (a.seg >= a.path.length) {
+          if (a.afterArrive === "activity") {
+            a.state = "activity";
+            a.timer = a.isJay ? 1.2 : 5 + Math.random() * 9;
+            pushFeed(a.isJay
+              ? "🎥 <b>Jay</b> sampai di " + esc(a.destName) + " — menyapa warga di sana!"
+              : "<b>" + esc(a.p.nama) + "</b> " + esc(a.act) + " ☕");
+          } else {
+            a.state = "idle";
+            a.timer = a.isJay ? 0.8 : 3 + Math.random() * 12;
+          }
+        }
+      } else {
+        a.headingT = Math.atan2(dx, dy);
+        a.x += (dx / dist) * step;
+        a.y += (dy / dist) * step;
+      }
+    }
+  }
+  function lerpAngle(a, b, t) {
+    let d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+  function syncAvatar(a, t, dt) {
+    const wp = toWorld(a.x, a.y);
+    const walking = a.state === "walk";
+    const bob = walking ? Math.abs(Math.sin(t * 9 + a.phase)) * 0.07 : Math.sin(t * 1.7 + a.phase) * 0.02;
+    a.vis.group.position.set(wp.x, bob, wp.z);
+    a.heading = lerpAngle(a.heading, a.headingT, Math.min(1, dt * 9));
+    a.vis.group.rotation.y = a.heading;
+    const swing = walking ? Math.sin(t * 9 + a.phase) * 0.55 : Math.sin(t * 1.7 + a.phase) * 0.05;
+    a.vis.legL.rotation.x = swing;
+    a.vis.legR.rotation.x = -swing;
+    a.vis.armL.rotation.x = -swing * 0.8;
+    a.vis.armR.rotation.x = swing * 0.8;
+    if (a.state === "activity") {
+      a.vis.armR.rotation.x = -0.5 + Math.sin(t * 2.4 + a.phase) * 0.18;
+    }
+  }
+
+  /* ================= KAMERA ================= */
+  let camMode = "orbit360";   /* "orbit360" | "jay" | "orbit" | "follow" | "search" */
+  let followAgent = null, followTimer = 0;
+  let searchedAgent = null, searchFollow = false, searchArrived = false, searchT = 0, circleT = 0;
+  let paused = false, showLabels = true, speedMul = 1;
+  let orbitT = Math.random() * Math.PI * 2;
+  let orbitJayT = Math.random() * Math.PI * 2;   /* sudut putaran 360° mengelilingi Jay */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const camPos = new THREE.Vector3(0, 3.2, 10);
+  const lookCur = new THREE.Vector3(0, 1.4, 0);
+  const tmpV = new THREE.Vector3(), tmpL = new THREE.Vector3();
+  /* Radius kamera menyesuaikan aspek layar: di layar portrait /
+     ponsel bidang pandang horizontal jauh lebih sempit daripada
+     desktop, jadi radius orbit diperbesar (maks +60%) supaya sosok
+     bidikan tampil UTUH dengan ruang lega di sekelilingnya, bukan
+     memenuhi seluruh bingkai. Desktop (aspek ≥ 1,45) memakai radius
+     dasar apa adanya. */
+  function aspectRadius(base) {
+    const a = camera.aspect || 1;
+    if (a >= 1.45) return base;
+    return base * Math.min(1.6, 1.45 / Math.max(a, 0.5));
+  }
+  function behindCam(target, heading, dist, height, dt, k) {
+    dist = aspectRadius(dist);
+    tmpV.set(target.x - Math.sin(heading) * dist, height, target.z - Math.cos(heading) * dist);
+    camPos.lerp(tmpV, Math.min(1, dt * k));
+    tmpL.set(target.x + Math.sin(heading) * 3.2, 1.45, target.z + Math.cos(heading) * 3.2);
+    lookCur.lerp(tmpL, Math.min(1, dt * k));
+  }
+  /* Kamera TIDAK PERNAH dinaikkan jauh untuk menghindari bangunan —
+     pendekatan lama membuat Jay tampak kecil & keluar dari tengah
+     bingkai. Sebagai gantinya:
+     1) Bila posisi kamera masuk ke tapak bangunan, kamera digeser
+        keluar secara HORIZONTAL (tinggi kamera tetap rendah).
+     2) Objek yang menghalangi garis pandang ke sosok yang disorot
+        dibuat transparan/memudar (lihat updateOcclusionFade). */
+  function keepCamOutOfBuildings(pos) {
+    for (let iter = 0; iter < 4; iter++) {
+      let moved = false;
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        const lim = o.half + 0.35;
+        if (Math.abs(pos.x - o.x) < lim && Math.abs(pos.z - o.z) < lim && pos.y < o.top + 0.4) {
+          const dx = pos.x - o.x, dz = pos.z - o.z;
+          const px = lim - Math.abs(dx), pz = lim - Math.abs(dz);
+          if (px < pz) pos.x = o.x + (dx >= 0 ? 1 : -1) * lim;
+          else pos.z = o.z + (dz >= 0 ? 1 : -1) * lim;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+  /* ===== CAMERA PULL-IN ala game (perbaikan akar masalah) =====
+     Kamera TIDAK BOLEH pernah masuk / menempel volume bangunan:
+     pemudaran saja tidak cukup karena kamera bisa berada DI DALAM
+     mesh. Setiap frame, sebelum bingkai digambar, sinar ditembakkan
+     dari dada sosok bidikan ke posisi kamera yang diinginkan; bila
+     ada bangunan/pohon di antaranya, kamera DITARIK MENDEKAT ke
+     sosok sampai tepat sebelum penghalang — tetapi TIDAK PERNAH
+     lebih dekat dari radius minimum ±4 dari sosok. Radius minimum
+     lama (±2,5) membuat kamera menempel tubuh Jay: di layar ponsel
+     (bidang pandang sempit/portrait) seluruh bingkai dipenuhi badan
+     Jay dan ia tidak tampil utuh. Bila penghalang lebih dekat dari
+     radius minimum, kamera berhenti tepat sebelum penghalang lalu
+     NAIK ke atasnya alih-alih mendekat lagi, supaya sosok tetap
+     terlihat utuh dari atas penghalang. Penarikan masuk bersifat
+     seketika (kamera tidak pernah menembus), sedangkan kembali
+     menjauhnya halus karena posisi kamera di-lerp ke posisi orbit
+     penuh setiap frame — begitu jalur bebas, kamera meluncur keluar
+     lagi dengan sendirinya. Pemudaran raycast (updateOcclusionFade)
+     tetap dipertahankan sebagai cadangan untuk penghalang tipis di
+     dekat sosok. */
+  const CAM_MIN_DIST = 4;
+  const pullOrigin = new THREE.Vector3();
+  const pullDir = new THREE.Vector3();
+  function applyCamPullIn() {
+    const fp = focusPoint();
+    if (!fp) return;
+    pullOrigin.set(fp.x, 1.55, fp.z);
+    pullDir.copy(camPos).sub(pullOrigin);
+    const dist = pullDir.length();
+    if (dist < 0.001) return;
+    raycaster.set(pullOrigin, pullDir.normalize());
+    raycaster.far = dist;
+    const hits = raycaster.intersectObjects(occluderMeshes, false);
+    if (hits.length) {
+      const clear = hits[0].distance - 0.35;
+      if (clear >= CAM_MIN_DIST) {
+        if (clear < dist) camPos.copy(pullOrigin).addScaledVector(pullDir, clear);
+      } else {
+        /* Mentok di radius minimum: penghalang lebih dekat ke sosok
+           daripada jarak aman kamera. Berhenti tepat sebelum
+           penghalang, lalu naikkan kamera sampai jarak 3D-nya ke
+           sosok kembali aman — Jay terlihat dari atas penghalang,
+           bukan tertutup badan sendiri memenuhi bingkai. */
+        const stop = Math.max(1.7, clear);
+        camPos.copy(pullOrigin).addScaledVector(pullDir, stop);
+        const liftY = pullOrigin.y + Math.sqrt(Math.max(0, CAM_MIN_DIST * CAM_MIN_DIST - stop * stop)) + 0.7;
+        if (camPos.y < liftY) camPos.y = Math.min(liftY, 7);
+      }
+    }
+    /* Pengaman terakhir: apa pun mode & jalurnya, kamera tidak pernah
+       masuk ke dalam tubuh sosok bidikan sendiri (Jay) — bila terlalu
+       dekat, dorong keluar menyusuri arahnya saat ini sampai jarak
+       3D-nya aman. */
+    const gdx = camPos.x - pullOrigin.x, gdy = camPos.y - pullOrigin.y, gdz = camPos.z - pullOrigin.z;
+    const gd = Math.sqrt(gdx * gdx + gdy * gdy + gdz * gdz);
+    const SAFE_DIST = 3.2;
+    if (gd > 0.001 && gd < SAFE_DIST) {
+      const gs = SAFE_DIST / gd;
+      camPos.set(pullOrigin.x + gdx * gs, pullOrigin.y + gdy * gs, pullOrigin.z + gdz * gs);
+    }
+  }
+  /* Titik bidik aktif (sosok yang harus selalu terlihat), atau null
+     pada mode orbit drone bebas. */
+  function focusPoint() {
+    let a = null;
+    if (camMode === "orbit360" || camMode === "jay") a = jayAgent;
+    else if (camMode === "follow" && followAgent) a = followAgent;
+    else if (camMode === "search" && searchedAgent) a = searchedAgent;
+    if (!a) return null;
+    const p = toWorld(a.x, a.y);
+    p.y = 1.4;
+    return p;
+  }
+  /* ===== Pemudaran penghalang via RAYCAST sungguhan =====
+     Setiap frame, raycast ditembakkan dari posisi kamera ke sosok
+     bidikan pada tiga ketinggian (kaki, badan, kepala). SEMUA objek
+     terdaftar di fadeables — bangunan, atap, kubah, pohon, apa pun —
+     yang mesh-nya memotong sinar sebelum mencapai sosok dibuat
+     memudar sampai hampir transparan; objek yang tidak lagi
+     menghalangi kembali pekat. Transisi di-lerp supaya tidak
+     berkedip kasar, dan bayangan objek yang sedang memudar dimatikan
+     supaya tidak ada bayangan hantu dari bangunan tak terlihat. */
+  const raycaster = new THREE.Raycaster();
+  const rayDir = new THREE.Vector3();
+  const rayTarget = new THREE.Vector3();
+  const RAY_HEIGHTS = [0.45, 1.4, 2.45];
+  function updateOcclusionFade(dt) {
+    for (let i = 0; i < fadeables.length; i++) fadeables[i].fadeTarget = 1;
+    const fp = focusPoint();
+    if (fp) {
+      for (let hi = 0; hi < RAY_HEIGHTS.length; hi++) {
+        rayTarget.set(fp.x, RAY_HEIGHTS[hi], fp.z);
+        rayDir.copy(rayTarget).sub(camPos);
+        const dist = rayDir.length();
+        if (dist < 0.001) continue;
+        raycaster.set(camPos, rayDir.normalize());
+        raycaster.far = dist - 0.45;
+        const hits = raycaster.intersectObjects(occluderMeshes, false);
+        for (let h = 0; h < hits.length; h++) {
+          const e = hits[h].object.userData.fadeEntry;
+          if (e) e.fadeTarget = 0.12;
+        }
+      }
+    }
+    for (let i = 0; i < fadeables.length; i++) {
+      const e = fadeables[i];
+      e.fade += (e.fadeTarget - e.fade) * Math.min(1, dt * 8);
+      if (Math.abs(e.fade - e.fadeTarget) < 0.01) e.fade = e.fadeTarget;
+      for (let m = 0; m < e.mats.length; m++) {
+        const mat = e.mats[m];
+        if (e.fade < 0.999) {
+          mat.transparent = true;
+          mat.opacity = e.fade;
+          mat.depthWrite = false;
+        } else if (mat.transparent) {
+          mat.transparent = false;
+          mat.opacity = 1;
+          mat.depthWrite = true;
+        }
+      }
+      const faded = e.fade < 0.98;
+      if (e.shadowOff !== faded) {
+        e.shadowOff = faded;
+        for (let mi = 0; mi < e.meshes.length; mi++) {
+          e.meshes[mi].castShadow = faded ? false : e.meshes[mi].userData.cast0;
+        }
+      }
+    }
+  }
+  function updateCamera(dt, t) {
+    if (camMode === "orbit360") {
+      /* 360 view third-person: kamera berputar penuh mengelilingi Jay
+         dengan tinggi RENDAH supaya Jay tampil BESAR dan selalu TEPAT
+         di tengah bingkai (lookAt di-snap ke posisi Jay, bukan
+         di-lerp). Radius orbit menyesuaikan aspek layar lewat
+         aspectRadius() — di ponsel/portrait radius diperbesar (dan
+         kamera sedikit lebih tinggi) supaya Jay tampil utuh dengan
+         desa terlihat di sekelilingnya. Kamera tidak pernah masuk
+         bangunan: applyCamPullIn menariknya mendekat ke Jay sampai
+         tepat sebelum penghalang (tidak pernah lebih dekat dari
+         radius minimum aman), dan patroli Jay sendiri hanya lewat
+         jalan desa yang jauh dari bangunan. */
+      orbitJayT += dt * 0.26 * speedMul;
+      const jp = toWorld(jayAgent.x, jayAgent.y);
+      const orbR = aspectRadius(5.8);
+      tmpV.set(jp.x + Math.sin(orbitJayT) * orbR, 3.5 + (orbR - 5.8) * 0.3, jp.z + Math.cos(orbitJayT) * orbR);
+      camPos.lerp(tmpV, Math.min(1, dt * 3.2));
+      lookCur.set(jp.x, 1.4, jp.z);
+    } else if (camMode === "jay") {
+      const jp = toWorld(jayAgent.x, jayAgent.y);
+      behindCam(jp, jayAgent.heading, 6.4, 3.15, dt, 3.4);
+    } else if (camMode === "follow" && followAgent) {
+      const fp = toWorld(followAgent.x, followAgent.y);
+      behindCam(fp, followAgent.heading, 5.6, 2.8, dt, 3.4);
+    } else if (camMode === "search" && searchedAgent) {
+      const sp = toWorld(searchedAgent.x, searchedAgent.y);
+      if (searchFollow) {
+        behindCam(sp, searchedAgent.heading, 5.6, 2.8, dt, 3.4);
+      } else {
+        searchT += dt;
+        if (!searchArrived && (camPos.distanceTo(sp) < 9.5 || searchT > 5)) searchArrived = true;
+        if (searchArrived) {
+          circleT += dt * 0.55;
+          const circR = aspectRadius(5.4);
+          tmpV.set(sp.x + Math.sin(circleT) * circR, 2.7 + (circR - 5.4) * 0.3, sp.z + Math.cos(circleT) * circR);
+          camPos.lerp(tmpV, Math.min(1, dt * 3));
+        } else {
+          const dir = tmpV.copy(camPos).sub(sp); dir.y = 0;
+          if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
+          dir.normalize().multiplyScalar(aspectRadius(7.5));
+          tmpV.set(sp.x + dir.x, 3.6, sp.z + dir.z);
+          camPos.lerp(tmpV, Math.min(1, dt * 2.1));
+        }
+        tmpL.set(sp.x, 1.5, sp.z);
+        lookCur.lerp(tmpL, Math.min(1, dt * 4));
+      }
+    } else {
+      orbitT += dt * 0.05 * speedMul;
+      tmpV.set(Math.cos(orbitT) * 40, 29, Math.sin(orbitT) * 40);
+      camPos.lerp(tmpV, Math.min(1, dt * 1.6));
+      tmpL.set(0, 0, 0);
+      lookCur.lerp(tmpL, Math.min(1, dt * 1.6));
+    }
+    /* Pas terakhir untuk semua mode, berurutan:
+       1) camera pull-in — kamera ditarik mendekat ke sosok bidikan
+          sampai tepat sebelum penghalang (tidak pernah masuk mesh);
+       2) geser horizontal keluar dari tapak bangunan (pengaman);
+       3) pemudaran raycast sebagai cadangan. */
+    applyCamPullIn();
+    keepCamOutOfBuildings(camPos);
+    updateOcclusionFade(dt);
+    camera.position.copy(camPos);
+    camera.lookAt(lookCur);
+  }
+
+  /* ================= LOOP UTAMA ================= */
+  let last = performance.now(), hudTimer = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    try {
+      let dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const t = now / 1000;
+      if (!paused) {
+        const sdt = dt * speedMul;
+        simMinutes += MIN_PER_SEC * sdt;
+        if (simMinutes > DAY_END) simMinutes = DAY_START;
+        agents.forEach(function (a) { updateAgent(a, sdt); });
+        /* Jaga jarak antar warga: warga yang terlalu mepet didorong perlahan
+           menjauh satu sama lain supaya avatar tidak berkerumun rapat. */
+        const SEP = 27;
+        for (let i2 = 0; i2 < agents.length; i2++) {
+          for (let j2 = i2 + 1; j2 < agents.length; j2++) {
+            const A = agents[i2], B = agents[j2];
+            let dx = B.x - A.x, dy = B.y - A.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < SEP * SEP) {
+              if (d2 < 0.01) { B.x += 3; continue; }
+              const d = Math.sqrt(d2);
+              const push = (SEP - d) * 0.22;
+              dx /= d; dy /= d;
+              A.x -= dx * push; A.y -= dy * push;
+              B.x += dx * push; B.y += dy * push;
+            }
+          }
+        }
+        agents.forEach(function (a) {
+          a.x = Math.max(12, Math.min(W - 12, a.x));
+          a.y = Math.max(12, Math.min(H - 12, a.y));
+        });
+        /* Jarak aman bangunan: tidak ada warga yang menempel/menabrak
+           dinding — siapa pun yang terdorong masuk zona aman bangunan
+           digeser keluar sebelum bingkai digambar. */
+        agents.forEach(keepOutOfBuildings);
+        if (camMode === "follow" && followAgent) {
+          followTimer -= dt;
+          if (followTimer <= 0) {
+            followAgent = null;
+            document.getElementById("btnFollow").setAttribute("aria-pressed", "false");
+            setCamMode("orbit360");
+          }
+        }
+        updateCamera(dt, t);
+        /* sorotan warga pencarian berdenyut */
+        agents.forEach(function (a) {
+          const on = searchedAgent === a;
+          a.vis.sRing.visible = on;
+          a.vis.arrow.visible = on;
+          if (on) {
+            const pulse = 1 + Math.sin(t * 4) * 0.13;
+            a.vis.sRing.scale.setScalar(pulse);
+            a.vis.arrow.position.y = 3.55 + Math.sin(t * 3) * 0.14;
+          }
+        });
+        /* lingkaran cahaya penanda Jay berdenyut supaya Jay selalu
+           gampang dikenali di tengah bingkai */
+        if (jayAgent.vis.glow) {
+          const gp = 1 + Math.sin(t * 3.4) * 0.09;
+          jayAgent.vis.glow.scale.set(gp, 1, gp);
+        }
+        /* suasana mengikuti fase hari */
+        const ph = PHASES[phaseOf(simMinutes)];
+        scene.background.lerp(ph.bg, Math.min(1, dt * 1.5));
+        scene.fog.color.copy(scene.background);
+        sun.intensity += (ph.sun - sun.intensity) * Math.min(1, dt * 1.5);
+        hemi.intensity += (ph.hemi - hemi.intensity) * Math.min(1, dt * 1.5);
+        const glowTarget = ph.glow ? 0xffb84d : 0x000000;
+        winMat.emissive.setHex(glowTarget);
+        for (let wi = 0; wi < winClones.length; wi++) winClones[wi].emissive.setHex(glowTarget);
+        hudTimer -= dt;
+        if (hudTimer <= 0) {
+          hudTimer = 0.25;
+          hudClock.textContent = fmtClock(simMinutes);
+          hudPhase.textContent = phaseOf(simMinutes) + " di Desa Bata";
+        }
+      }
+      agents.forEach(function (a) { syncAvatar(a, t, paused ? 0 : dt * speedMul); });
+      renderer.render(scene, camera);
+    } catch (err) {
+      showError(err && err.message ? err.message : String(err));
+    }
+  }
+
+  /* ================= KONTROL ================= */
+  const btnPause = document.getElementById("btnPause");
+  const btnFollow = document.getElementById("btnFollow");
+  const btnLabels = document.getElementById("btnLabels");
+  const btnSpeed = document.getElementById("btnSpeed");
+  const btnJayCam = document.getElementById("btnJayCam");
+  const searchInput = document.getElementById("searchInput");
+  const searchSuggest = document.getElementById("searchSuggest");
+  const searchStatus = document.getElementById("searchStatus");
+  const btnSearch = document.getElementById("btnSearch");
+  const btnFollowFound = document.getElementById("btnFollowFound");
+  const btnRelease = document.getElementById("btnRelease");
+
+  function activityText(a) {
+    if (a.state === "walk") return "lagi berjalan ke " + (a.destName || "tujuannya");
+    if (a.state === "activity") return a.act || "lagi beraktivitas";
+    return "lagi di sekitar rumahnya (" + (a.p.petak || "bebas") + ")";
+  }
+  function setCamMode(mode) {
+    camMode = mode;
+    const jayOn = mode === "orbit360";
+    btnJayCam.setAttribute("aria-pressed", String(jayOn));
+    btnJayCam.textContent = jayOn ? "🎥 Kamera 360° Jay (aktif)" : "🎥 Kamera 360° Jay";
+  }
+  function setPaused(v) {
+    paused = v;
+    btnPause.setAttribute("aria-pressed", String(v));
+    btnPause.textContent = v ? "▶️ Lanjutkan Kamera" : "⏸️ Jeda Kamera";
+  }
+  if (reduceMotion) setPaused(true);
+  btnPause.addEventListener("click", function () { setPaused(!paused); });
+
+  btnJayCam.addEventListener("click", function () {
+    if (camMode === "orbit360") { setCamMode("orbit"); pushFeed("🚁 Kamera beralih ke <b>orbit drone</b> — Desa Bata 3D dari atas!"); }
+    else {
+      searchedAgent = null; followAgent = null; searchFollow = false;
+      btnFollow.setAttribute("aria-pressed", "false");
+      btnFollowFound.setAttribute("aria-pressed", "false"); btnFollowFound.disabled = true; btnRelease.disabled = true;
+      searchStatus.innerHTML = "Kembali ke <b>Kamera 360° Jay</b> — kamera berputar penuh mengelilingi Jay yang berjalan keliling desa, Jay selalu di tengah bingkai. 🎥";
+      setCamMode("orbit360");
+      pushFeed("🎥 Kamera kembali <b>berputar 360° mengelilingi Jay</b>!");
+    }
+    if (paused) setPaused(false);
+  });
+
+  btnFollow.addEventListener("click", function () {
+    if (camMode === "follow") { followAgent = null; btnFollow.setAttribute("aria-pressed", "false"); setCamMode("orbit360"); return; }
+    searchedAgent = null; searchFollow = false;
+    btnFollowFound.setAttribute("aria-pressed", "false"); btnFollowFound.disabled = true; btnRelease.disabled = true;
+    const walkers = agents.filter(function (a) { return a.state === "walk" && !a.isJay; });
+    followAgent = walkers.length ? walkers[Math.floor(Math.random() * walkers.length)]
+                                 : agents[Math.floor(Math.random() * agents.length)];
+    followTimer = 25;
+    btnFollow.setAttribute("aria-pressed", "true");
+    setCamMode("follow");
+    pushFeed("🎯 Kamera lagi mengikuti <b>" + esc(followAgent.p.nama) + "</b> dari belakang");
+    if (paused) setPaused(false);
+  });
+  btnLabels.addEventListener("click", function () {
+    showLabels = !showLabels;
+    btnLabels.setAttribute("aria-pressed", String(showLabels));
+    agents.forEach(function (a) { a.vis.label.visible = showLabels || searchedAgent === a; });
+  });
+  btnSpeed.addEventListener("click", function () {
+    speedMul = speedMul === 1 ? 2 : 1;
+    btnSpeed.setAttribute("aria-pressed", String(speedMul === 2));
+    btnSpeed.textContent = speedMul === 2 ? "⏩ Kecepatan 2× (aktif)" : "⏩ Kecepatan 2×";
+  });
+
+  /* ----- Temukan Warga ----- */
+  document.getElementById("wargaList").innerHTML = agents.map(function (a) {
+    return '<option value="' + esc(a.p.nama) + '"></option>';
+  }).join("");
+
+  function flyToAgent(a) {
+    searchedAgent = a; searchFollow = false; searchArrived = false; searchT = 0; circleT = Math.atan2(camPos.x, camPos.z);
+    followAgent = null;
+    btnFollow.setAttribute("aria-pressed", "false");
+    btnFollowFound.setAttribute("aria-pressed", "false");
+    btnFollowFound.textContent = "🎯 Ikuti Warga Ini";
+    btnFollowFound.disabled = false; btnRelease.disabled = false;
+    if (!showLabels) { showLabels = true; btnLabels.setAttribute("aria-pressed", "true"); }
+    agents.forEach(function (x) { x.vis.label.visible = true; });
+    setCamMode("search");
+    searchStatus.innerHTML = "🚁 Kamera terbang ke <b>" + esc(a.p.nama) + "</b> — " +
+      esc(a.p.petak || "bebas") + (a.p.profesi && a.p.profesi !== "Belum ada" ? " • 💼 " + esc(a.p.profesi) : "") +
+      " • sekarang " + esc(activityText(a)) + ". Kamera akan melingkari & menyorotnya — tekan <b>Ikuti Warga Ini</b> untuk terus mengikutinya.";
+    pushFeed("🔍 Kamera menemukan <b>" + esc(a.p.nama) + "</b> — " + esc(activityText(a)) + " 📍");
+    document.getElementById("stage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    if (paused) setPaused(false);
+  }
+  function findMatches(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [];
+    let m = agents.filter(function (a) { return a.p.nama.toLowerCase() === q; });
+    if (m.length) return m;
+    m = agents.filter(function (a) { return a.p.nama.toLowerCase().indexOf(q) === 0; });
+    if (m.length) return m;
+    return agents.filter(function (a) { return a.p.nama.toLowerCase().indexOf(q) !== -1; });
+  }
+  function renderSuggest() {
+    const q = searchInput.value;
+    const m = findMatches(q).slice(0, 6);
+    if (!q.trim() || !m.length) { searchSuggest.innerHTML = ""; return; }
+    searchSuggest.innerHTML = m.map(function (a) {
+      return '<button type="button" data-name="' + esc(a.p.nama) + '" data-petak="' + esc(a.p.petak || "") + '">🧍 ' +
+        esc(a.p.nama) + " <small>" + esc(a.p.petak || "bebas") + "</small></button>";
+    }).join("");
+    searchSuggest.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const cand = agents.filter(function (a) { return a.p.nama === b.getAttribute("data-name") && (a.p.petak || "") === b.getAttribute("data-petak"); })[0]
+          || agents.filter(function (a) { return a.p.nama === b.getAttribute("data-name"); })[0];
+        if (cand) { searchInput.value = cand.p.nama; flyToAgent(cand); }
+      });
+    });
+  }
+  function doSearch() {
+    const m = findMatches(searchInput.value);
+    if (!m.length) {
+      searchStatus.innerHTML = "🙁 Nama <b>" + esc(searchInput.value.trim() || "—") + "</b> belum ditemukan. Cek ejaannya, atau cari di Galeri Warga di bawah, ya!";
+      return;
+    }
+    if (m.length === 1) { flyToAgent(m[0]); return; }
+    renderSuggest();
+    searchStatus.innerHTML = "Ada <b>" + m.length + " warga</b> dengan nama mirip — pilih yang benar dari tombol di atas (lihat petaknya). 👆";
+  }
+  searchInput.addEventListener("input", renderSuggest);
+  searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+  btnSearch.addEventListener("click", doSearch);
+  btnFollowFound.addEventListener("click", function () {
+    if (!searchedAgent) return;
+    searchFollow = !searchFollow;
+    btnFollowFound.setAttribute("aria-pressed", String(searchFollow));
+    btnFollowFound.textContent = searchFollow ? "🎯 Sedang Mengikuti — Klik untuk Melingkari Saja" : "🎯 Ikuti Warga Ini";
+    setCamMode("search");
+    searchStatus.innerHTML = searchFollow
+      ? "🎯 Kamera sekarang <b>mengikuti " + esc(searchedAgent.p.nama) + "</b> dari belakang ke mana pun ia berjalan."
+      : "⭕ Kamera kembali <b>melingkari & menyorot " + esc(searchedAgent.p.nama) + "</b> di tempatnya.";
+    if (paused) setPaused(false);
+  });
+  btnRelease.addEventListener("click", function () {
+    const nm = searchedAgent ? searchedAgent.p.nama : "";
+    searchedAgent = null; searchFollow = false;
+    btnFollowFound.setAttribute("aria-pressed", "false");
+    btnFollowFound.textContent = "🎯 Ikuti Warga Ini";
+    btnFollowFound.disabled = true; btnRelease.disabled = true;
+    searchSuggest.innerHTML = "";
+    setCamMode("orbit360");
+    searchStatus.innerHTML = "↩️ Sorotan ke <b>" + esc(nm) + "</b> dilepas — kamera kembali <b>berputar 360° mengelilingi Jay</b>. 🎥";
+    pushFeed("🎥 Kamera kembali berputar 360° mengelilingi <b>Jay</b>!");
+  });
+
+  /* Kamera mulai pada putaran 360° mengelilingi Jay — radius
+     menyesuaikan aspek layar, Jay utuh tepat di tengah bingkai sejak
+     bingkai pertama, termasuk di ponsel */
+  const jStart = toWorld(jayAgent.x, jayAgent.y);
+  const startR = aspectRadius(5.8);
+  camPos.set(jStart.x + Math.sin(orbitJayT) * startR, 3.5 + (startR - 5.8) * 0.3, jStart.z + Math.cos(orbitJayT) * startR);
+  keepCamOutOfBuildings(camPos);
+  lookCur.set(jStart.x, 1.4, jStart.z);
+  camera.position.copy(camPos);
+  camera.lookAt(lookCur);
+  setCamMode("orbit360");
+  resize();
+  pushFeed("🎥 Kamera lagi <b>berputar 360° mengelilingi Jay</b> keliling Desa Bata 3D — persis kayak main Roblox!");
+  pushFeed("🔍 Coba fitur <b>Temukan Warga</b>: ketik namamu, kamera langsung terbang menyorot wargamu!");
+  requestAnimationFrame(frame);
+}
 </script>
 </body>
 </html>
