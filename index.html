@@ -48,7 +48,7 @@
     border-radius:12px; padding:10px; border:3px solid var(--grass-dark);
   }
   .map-grid{
-    display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;
+    display:grid; grid-template-columns:repeat(8, 1fr); gap:6px;
   }
   .plot{
     position:relative; aspect-ratio:1/1; border-radius:10px;
@@ -117,7 +117,7 @@
     cursor:pointer; padding:0;
   }
   .swatch.active{border-color:var(--ink); box-shadow:0 0 0 2px #fff inset;}
-  .mini-map{display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; max-width:340px;}
+  .mini-map{display:grid; grid-template-columns:repeat(8, 1fr); gap:4px; max-width:340px;}
   .mini-plot{
     aspect-ratio:1/1; border-radius:7px; border:2px solid var(--grass-dark);
     background:#b6ec8f; cursor:pointer; position:relative; padding:0;
@@ -255,7 +255,7 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSt21pz53p8WJqOUKEp8zLW3Po7w_fID0M_pz4PiYtiyAoIo0aqZLGAWWaTbxkipKz/exec";
 
 /* Bangunan desa (sumber kebenaran untuk bangunan; warga diambil dari server).
-   petak: "baris R, kolom C" — baris 1..8, kolom 1..6 (diperluas saat Level 2). */
+   petak: "baris R, kolom C" — baris 1..10, kolom 1..8 (diperluas 29 Nov 2026). */
 const BUILDINGS = [
   { nama: "Rumah Jay", tipe: "rumah", status: "selesai", episode: 1, petak: "baris 3, kolom 3" },
   { nama: "Warung Kopi", tipe: "warung", status: "selesai", episode: 3, petak: "baris 3, kolom 4" },
@@ -281,7 +281,8 @@ const NEWS = [
   { episode: 3, judul: "Warung Kopi resmi buka!", teks: "Request Chen jadi nyata — warga gotong royong membangun warung kopi pertama Desa Bata. Tonton Episode 3 di YouTube Desaku Naik Level." },
   { episode: 4, judul: "Taman & Penginapan resmi dibuka!", teks: "Hasil polling: Taman menang! Request Cila, Chuki, dan Juna dibangun gotong royong, plus penginapan request BokermenMoi untuk menampung warga baru. Tonton Episode 4: https://youtube.com/shorts/fRhaGelUxe0" },
   { episode: 4, badge: "LEVEL 2", judul: "Desa Bata naik Level 2! Peta diperluas", teks: "Desa Bata resmi naik ke Level 2 — peta diperluas jadi 6×8, banyak petak baru tersedia! Sekarang juga ada pilihan Profesi dan aksesoris baru di pembuat avatar. Pengumuman: https://www.youtube.com/post/UgkxGqMvTxkbNo4FWIayL0-KeKRxhawNIJ6h" },
-  { episode: 5, judul: "Pasar + Musholla resmi dibangun!", teks: "Merayakan Level 2, Jay membangun Pasar Desa Bata — request Buk aliya, para pedagang sekarang punya tempat jualan! Dan sesuai hasil polling, Musholla juga dibangun — warga sekarang punya tempat ibadah. Tonton Episode 5: https://youtube.com/shorts/5QENuoKqoOM" }
+  { episode: 5, judul: "Pasar + Musholla resmi dibangun!", teks: "Merayakan Level 2, Jay membangun Pasar Desa Bata — request Buk aliya, para pedagang sekarang punya tempat jualan! Dan sesuai hasil polling, Musholla juga dibangun — warga sekarang punya tempat ibadah. Tonton Episode 5: https://youtube.com/shorts/5QENuoKqoOM" },
+  { episode: 5, badge: "PETA DIPERLUAS", judul: "Peta Desa Bata diperluas lagi!", teks: "Warga makin banyak! Peta diperluas jadi 8×10 — sekarang ada 80 petak untuk warga Desa Bata." }
 ];
 
 const FACES = ["Senyum", "Tertawa", "Kaget", "Santai", "Semangat", "Kalem", "Kedip", "Cemberut", "Bingung", "Cinta", "Serius", "Tertawa Lebar", "Ngantuk", "Kaget Banget"];
@@ -293,7 +294,7 @@ const PALETTES = {
   baju:   ["#c91a09", "#1e88e5", "#2e9e4f", "#ffd23f", "#e2571e", "#7b4fa6", "#fd79a8", "#00b8a9", "#ffffff", "#22303c"],
   celana: ["#0055bf", "#1b2a6b", "#8a4b2a", "#22303c", "#6b7a88", "#2e7d32", "#c9a06c", "#7a1f1f"]
 };
-const COLS = 6, ROWS = 8;
+const COLS = 8, ROWS = 10;
 
 /* ---------- State pembuat avatar ---------- */
 const state = {
