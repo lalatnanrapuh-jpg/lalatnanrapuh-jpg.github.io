@@ -255,11 +255,11 @@
   <!-- ============ LIVE VIEW 3D ============ -->
   <section class="card drone-card">
     <div class="drone-head">
-      <h2>🎮 Live View 3D — Desa Bata ala Roblox</h2>
+      <h2>🎮 Live View 3D — Desa Bata</h2>
       <span class="live-pill"><span class="live-dot"></span>LIVE</span>
     </div>
     <div class="stage" id="stage">
-      <div id="gl3d" role="img" aria-label="Desa Bata dalam 3D ala Roblox: kamera berputar 360 derajat mengelilingi Jay saat ia berjalan keliling desa, Jay selalu terlihat di tengah bingkai; bangunan bata 3D, pepohonan, dan warga blocky dengan nama melayang di atas kepala beraktivitas menjalani rutinitas harian dengan jarak yang lega antar warga"></div>
+      <div id="gl3d" role="img" aria-label="Desa Bata dalam 3D: kamera berputar 360 derajat mengelilingi Jay saat ia berjalan keliling desa, Jay selalu terlihat di tengah bingkai; bangunan bata 3D, pepohonan, dan warga blocky dengan nama melayang di atas kepala beraktivitas menjalani rutinitas harian dengan jarak yang lega antar warga"></div>
       <div class="gl-error" id="glError"></div>
       <div class="hud" aria-hidden="true">
         <span class="corner tl"></span><span class="corner tr"></span>
@@ -1018,7 +1018,7 @@ updatePreview();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 /* =====================================================================
-   DESA BATA 3D — live view ala Roblox: dunia 3D third-person, kamera
+   DESA BATA 3D — live view: dunia 3D third-person, kamera
    menempel di belakang Jay yang berjalan keliling desa; warga asli dari server
    tampil sebagai avatar blocky dengan nama melayang di atas kepala,
    menjalani rutinitas harian antar petak & bangunan.
@@ -1338,7 +1338,7 @@ function initDesa3D(PEOPLE) {
     c.arcTo(x, y, x + w, y, r);
     c.closePath();
   }
-  /* Label melayang ala Roblox: sprite teks dengan pil gelap */
+  /* Label melayang: sprite teks dengan pil gelap */
   function makeLabel(text, opts) {
     opts = opts || {};
     const fs = opts.fontSize || 42;
@@ -2395,7 +2395,7 @@ function initDesa3D(PEOPLE) {
   camera.lookAt(lookCur);
   setCamMode("orbit360");
   resize();
-  pushFeed("🎥 Kamera lagi <b>berputar 360° mengelilingi Jay</b> keliling Desa Bata 3D — persis kayak main Roblox!");
+  pushFeed("🎥 Kamera lagi <b>berputar 360° mengelilingi Jay</b> keliling Desa Bata 3D!");
   pushFeed("🔍 Coba fitur <b>Temukan Warga</b>: ketik namamu, kamera langsung terbang menyorot wargamu!");
   requestAnimationFrame(frame);
 }
