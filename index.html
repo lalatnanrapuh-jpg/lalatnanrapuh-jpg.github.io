@@ -236,7 +236,7 @@
   <header>
     <h1>DESAKU NAIK LEVEL</h1>
     <div class="sub">Peta Desa Bata — desa yang tumbuh tiap episode!</div>
-    <div class="level-banner" id="levelBanner">LEVEL 1 — Desa Bata</div>
+    <div class="level-banner" id="levelBanner">LEVEL 2 — Desa Bata · Desa</div>
   </header>
 
   <!-- ============ PETA DESA ============ -->
@@ -367,10 +367,19 @@
     <p class="muted" id="galleryEmpty" style="display:none;">Belum ada warga. Jadilah warga pertama!</p>
   </section>
 
+  <!-- ============ UNTUK ORANG TUA ============ -->
+  <section class="card" id="orangTua">
+    <h2>👨‍👩‍👧 Untuk Orang Tua</h2>
+    <p><b>Desaku Naik Level</b> adalah seri animasi tentang membangun Desa Bata, sebuah desa bata yang tumbuh dan naik level di setiap episode. Penonton dapat ikut menjadi warga dengan membuat avatar lewat halaman ini, lalu avatarnya tampil di peta dan galeri warga.</p>
+    <p style="margin-top:8px;"><b>Data yang disimpan hanya pilihan avatar:</b> nama panggilan yang dipilih sendiri, wajah, topi, warna, profesi, aksesoris, rambut, dan petak. Kami <b>tidak</b> meminta atau mengumpulkan nama asli, foto, email, alamat, maupun lokasi anak.</p>
+    <p style="margin-top:8px;">Halaman ini <b>tanpa iklan</b> dan <b>tanpa pelacak pihak ketiga</b>. Anak sebaiknya didampingi orang tua saat menonton dan mendaftar menjadi warga. Bila orang tua ingin data warga anaknya dihapus, silakan sampaikan lewat komentar di channel YouTube <a href="https://www.youtube.com/@DesakuNaikLevel" target="_blank" rel="noopener">Desaku Naik Level</a> — kami akan menghapusnya.</p>
+  </section>
+
   <footer>
     Desa Bata tumbuh tiap episode — tonton di
     <a href="https://www.youtube.com/@DesakuNaikLevel" target="_blank" rel="noopener">Desaku Naik Level</a>
     dan pilih bangunan berikutnya di komentar!
+    <br><a href="#orangTua">Untuk Orang Tua</a>
   </footer>
 </div>
 
@@ -395,6 +404,14 @@ const BUILDINGS = [
 
 /* Level desa saat ini. */
 const LEVEL = { level: 2, nama: "Desa Bata" };
+
+/* Nama tahap status desa berdasarkan level. */
+function namaTahap(level){
+  if (level >= 16) return "Kota";
+  if (level >= 11) return "Kecamatan";
+  if (level >= 6) return "Kelurahan";
+  return "Desa";
+}
 
 /* Warga awal (dipakai bila server belum terhubung / fetch gagal). */
 const SEED_RESIDENTS = [
@@ -987,7 +1004,7 @@ function submitResident() {
 }
 
 /* ---------- Init ---------- */
-document.getElementById("levelBanner").textContent = "LEVEL " + LEVEL.level + " — " + LEVEL.nama;
+document.getElementById("levelBanner").textContent = "LEVEL " + LEVEL.level + " — " + LEVEL.nama + " · " + namaTahap(LEVEL.level);
 renderNews();
 loadResidents();
 
