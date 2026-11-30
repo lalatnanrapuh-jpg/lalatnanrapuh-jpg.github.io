@@ -399,7 +399,9 @@ const BUILDINGS = [
   { nama: "Pasar", tipe: "pasar", status: "selesai", episode: 5, petak: "baris 3, kolom 6" },
   { nama: "Musholla", tipe: "musholla", status: "selesai", episode: 5, petak: "baris 4, kolom 6" },
   { nama: "Perumahan Besar", tipe: "perumahan", status: "selesai", episode: 6, petak: "baris 3, kolom 7" },
-  { nama: "Pos Ronda", tipe: "posronda", status: "selesai", episode: 6, petak: "baris 4, kolom 7" }
+  { nama: "Pos Ronda", tipe: "posronda", status: "selesai", episode: 6, petak: "baris 4, kolom 7" },
+  { nama: "Peternakan", tipe: "peternakan", status: "selesai", episode: 7, petak: "baris 11, kolom 8" },
+  { nama: "Sekolah", tipe: "sekolah", status: "selesai", episode: 7, petak: "baris 12, kolom 8" }
 ];
 
 /* Level desa saat ini. */
@@ -429,7 +431,8 @@ const NEWS = [
   { episode: 5, judul: "Pasar + Musholla resmi dibangun!", teks: "Merayakan Level 2, Jay membangun Pasar Desa Bata — request Buk aliya, para pedagang sekarang punya tempat jualan! Dan sesuai hasil polling, Musholla juga dibangun — warga sekarang punya tempat ibadah. Tonton Episode 5: https://youtube.com/shorts/5QENuoKqoOM" },
   { episode: 5, badge: "PETA DIPERLUAS", judul: "Peta Desa Bata diperluas lagi!", teks: "Warga makin banyak! Peta diperluas jadi 8×10 — sekarang ada 80 petak untuk warga Desa Bata." },
   { episode: 6, badge: "PETA DIPERLUAS", judul: "Peta Desa Bata diperluas lagi!", teks: "Warga makin banyak! Peta diperluas jadi 10×12 — sekarang ada 120 petak untuk warga Desa Bata." },
-  { episode: 6, judul: "Perumahan Besar + Pos Ronda resmi dibangun!", teks: "Desa Bata tembus 100 subscriber! Merayakannya, Jay membangun Perumahan Besar untuk menampung semua warga, plus Pos Ronda — pemenang polling, request Airlangga — desa sekarang aman dijaga warga! Tonton Episode 6: https://youtube.com/shorts/x1BwZVTcgA0" }
+  { episode: 6, judul: "Perumahan Besar + Pos Ronda resmi dibangun!", teks: "Desa Bata tembus 100 subscriber! Merayakannya, Jay membangun Perumahan Besar untuk menampung semua warga, plus Pos Ronda — pemenang polling, request Airlangga — desa sekarang aman dijaga warga! Tonton Episode 6: https://youtube.com/shorts/x1BwZVTcgA0" },
+  { episode: 7, judul: "Peternakan + Sekolah resmi dibangun!", teks: "Desa Bata makin ramai — 99 warga! Jay membangun Peternakan (request Thoriq, Aura, dan Juna) supaya warga bisa beternak, plus Sekolah (request Bebek dan Naya imut) untuk anak-anak Desa Bata. Tonton Episode 7: https://youtube.com/shorts/ge_y52C9Yfo" }
 ];
 
 const FACES = ["Senyum", "Tertawa", "Kaget", "Santai", "Semangat", "Kalem", "Kedip", "Cemberut", "Bingung", "Cinta", "Serius", "Tertawa Lebar", "Ngantuk", "Kaget Banget"];
@@ -1475,7 +1478,7 @@ function initDesa3D(PEOPLE) {
     const g = new THREE.Group();
     const wp = toWorld(bp.pos.x, bp.pos.y);
     g.position.set(wp.x, 0, wp.z);
-    const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f" };
+    const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f", peternakan: "#b5651d", sekolah: "#d35400" };
     const roofMat = lam(parseInt(String(bp.b.roof || ROOF_BY_TIPE[bp.b.tipe] || "#c91a09").slice(1), 16));
     const BW = 4.7, BD = 4.7;
     let topY = 3;
@@ -1494,7 +1497,7 @@ function initDesa3D(PEOPLE) {
       box(g, 0.14, 0.42, 0.42, lam(0x6b3a1e), -0.25, 0.21, 1.5);
       topY = 3.1;
     } else {
-      const HGT = { rumah: 2.9, warung: 2.6, penginapan: 4.1, pasar: 2.5, musholla: 3.0, perumahan: 3.2, posronda: 2.2 }[bp.b.tipe] || 2.9;
+      const HGT = { rumah: 2.9, warung: 2.6, penginapan: 4.1, pasar: 2.5, musholla: 3.0, perumahan: 3.2, posronda: 2.2, peternakan: 2.4, sekolah: 3.0 }[bp.b.tipe] || 2.9;
       box(g, BW, HGT, BD, wallMat, 0, HGT / 2, 0);
       box(g, BW + 0.08, 0.34, BD + 0.08, lam(0xc91a09), 0, HGT - 0.17, 0);
       box(g, 0.9, 1.55, 0.1, doorMat, 0.7, 0.78, BD / 2 + 0.03);
@@ -1709,7 +1712,7 @@ function initDesa3D(PEOPLE) {
   }
 
   /* ----- Agen warga (rutinitas harian) ----- */
-  const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa" };
+  const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa", peternakan: "lagi memberi makan ternak", sekolah: "lagi belajar" };
   const DESTS = BUILDINGS.map(function (b) { return { nama: b.nama, verb: DEST_VERB[b.tipe] || "lagi berkunjung", key: b.petak }; });
   const destPos = {};
   DESTS.forEach(function (d) { destPos[d.nama] = cellCenter(parsePetak(d.key)); });
