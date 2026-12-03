@@ -1139,17 +1139,113 @@ function initDesa3D(PEOPLE) {
   const buildingAtKey = {};
   buildingPts.forEach(function (bp) { buildingAtKey[bp.rc.r + "," + bp.rc.c] = bp; });
 
-  /* ===== Jalur warga & jarak aman dari bangunan ===== */
-  const blockedCell = {};
-  buildingPts.forEach(function (bp) { blockedCell[bp.rc.r + "," + bp.rc.c] = true; });
-  /* Zona aman di sekeliling tiap bangunan (koordinat simulasi): tidak
-     ada warga yang boleh berdiri/berjalan di dalam zona ini. */
-  const keepOuts = buildingPts.map(function (bp) {
-    return {
-      x: bp.pos.x, y: bp.pos.y,
-      half: (bp.b.tipe === "musholla" ? 3.45 : 2.75) / S + 8
+  /* ===== Ukuran bangunan realistis (per tipe, dicek runtime) =====
+     Avatar warga tingginya ±2,4 satuan dunia, jadi bangunan harus
+     jelas lebih besar: pintu lebih tinggi dari warga, Penginapan
+     3 lantai paling tinggi, Lapangan/Sawah/Danau jauh lebih luas.
+     Tapak yang diinginkan tiap tipe (w × d, satuan dunia) diklem
+     terhadap petak tetangga yang BEBAS dari bangunan lain DAN dari
+     petak rumah warga — bangunan besar hanya melebar ke petak yang
+     benar-benar kosong. Model 3D kemudian diskalakan (sx, sy, sz)
+     dari ukuran model aslinya (w0 × d0) ke ukuran akhir ini, dan
+     digeser (offX, offZ) bila pelebarannya tidak simetris. */
+  const CELL3U = CELL * S;                 /* 5,76 satuan dunia per petak */
+  const TYPE_SIZE = {
+    rumah:      { w0: 5.3,  d0: 5.3,  w: 5.5,  d: 5.5,  sy: 1.65 },
+    warung:     { w0: 5.1,  d0: 5.7,  w: 5.2,  d: 5.4,  sy: 1.75 },
+    taman:      { w0: 5.2,  d0: 5.2,  w: 5.5,  d: 5.5,  sy: 1.35 },
+    penginapan: { w0: 5.25, d0: 5.25, w: 5.5,  d: 5.5,  sy: 1.7 },
+    pasar:      { w0: 4.7,  d0: 3.6,  w: 5.6,  d: 4.6,  sy: 1.5 },
+    musholla:   { w0: 5.9,  d0: 5.25, w: 5.9,  d: 5.5,  sy: 1.6 },
+    perumahan:  { w0: 4.8,  d0: 4.8,  w: 5.5,  d: 5.5,  sy: 1.7 },
+    posronda:   { w0: 3.9,  d0: 3.5,  w: 4.2,  d: 3.8,  sy: 1.35 },
+    peternakan: { w0: 4.7,  d0: 4.7,  w: 5.5,  d: 5.5,  sy: 1.6 },
+    sekolah:    { w0: 5.9,  d0: 5.6,  w: 5.9,  d: 5.5,  sy: 1.6 },
+    sawah:      { w0: 4.7,  d0: 4.65, w: 5.5,  d: 11.0, sy: 1.25 },
+    danau:      { w0: 5.4,  d0: 4.43, w: 5.5,  d: 10.0, sy: 1.3 },
+    pujasera:   { w0: 5.4,  d0: 5.4,  w: 9.0,  d: 5.6,  sy: 1.5 },
+    lapangan:   { w0: 5.3,  d0: 4.3,  w: 11.0, d: 8.6,  sy: 2.6 }
+  };
+  /* Petak terisi: bangunan + rumah warga (termasuk petak bebas yang
+     akan ditempati warga tanpa petak — meniru logika agen di bawah)
+     supaya bangunan yang melebar tidak menimpa rumah warga. */
+  const occCells = {};
+  buildingPts.forEach(function (bp) { occCells[bp.rc.r + "," + bp.rc.c] = true; });
+  let petaklessCount = 0;
+  PEOPLE.forEach(function (p) {
+    const rc = parsePetak(p.petak);
+    if (rc) occCells[rc.r + "," + rc.c] = true; else petaklessCount++;
+  });
+  const freeCellKeys = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    if (!occCells[r + "," + c]) freeCellKeys.push(r + "," + c);
+  for (let i = 0; i < petaklessCount && i < freeCellKeys.length; i++) occCells[freeCellKeys[i]] = true;
+  function freeRun(r, c, dr, dc) {
+    let n = 0, rr = r + dr, cc = c + dc;
+    while (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && !occCells[rr + "," + cc]) { n++; rr += dr; cc += dc; }
+    return n;
+  }
+  buildingPts.forEach(function (bp) {
+    const ts = TYPE_SIZE[bp.b.tipe] || { w0: 5.3, d0: 5.3, w: 5.5, d: 5.5, sy: 1.5 };
+    const halfCell = CELL3U / 2, margin = 0.35;
+    const availW = halfCell + freeRun(bp.rc.r, bp.rc.c, 0, -1) * CELL3U - margin;
+    const availE = halfCell + freeRun(bp.rc.r, bp.rc.c, 0, 1) * CELL3U - margin;
+    const availN = halfCell + freeRun(bp.rc.r, bp.rc.c, -1, 0) * CELL3U - margin;
+    const availS = halfCell + freeRun(bp.rc.r, bp.rc.c, 1, 0) * CELL3U - margin;
+    const extW = Math.min(ts.w / 2, availW), extE = Math.min(ts.w / 2, availE);
+    const extN = Math.min(ts.d / 2, availN), extS = Math.min(ts.d / 2, availS);
+    const fw = extW + extE, fd = extN + extS;
+    bp.size = {
+      w: fw, d: fd,
+      sx: fw / ts.w0, sy: ts.sy, sz: fd / ts.d0,
+      offX: (extE - extW) / 2, offZ: (extS - extN) / 2,
+      extW: extW, extE: extE, extN: extN, extS: extS
     };
   });
+
+  /* ===== Jalur warga & jarak aman dari bangunan ===== */
+  const blockedCell = {};
+  buildingPts.forEach(function (bp) {
+    blockedCell[bp.rc.r + "," + bp.rc.c] = true;
+    /* Bangunan area luas (sawah/danau/pujasera) yang melebar ke petak
+       tetangga: petak yang tertutup tapaknya ikut terlarang dilewati
+       rute warga. Lapangan Bola tidak — warga boleh berjalan di atas
+       lapangan (dan memang bermain bola di sana). */
+    if (bp.b.tipe === "sawah" || bp.b.tipe === "danau" || bp.b.tipe === "pujasera") {
+      function spanCells(ext) { return ext > 3.28 ? Math.ceil((ext - 3.28) / CELL3U) : 0; }
+      const cw = spanCells(bp.size.extW), ce = spanCells(bp.size.extE);
+      const cn = spanCells(bp.size.extN), cs = spanCells(bp.size.extS);
+      for (let rr = bp.rc.r - cn; rr <= bp.rc.r + cs; rr++)
+        for (let cc = bp.rc.c - cw; cc <= bp.rc.c + ce; cc++)
+          if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) blockedCell[rr + "," + cc] = true;
+    }
+  });
+  /* Zona aman persegi panjang di sekeliling tiap bangunan (koordinat
+     simulasi) mengikuti ukuran barunya: tidak ada warga yang boleh
+     berdiri/berjalan di dalam zona ini. Lapangan Bola nyaris tanpa
+     zona aman supaya warga bisa bermain di atas lapangan. */
+  const keepOuts = buildingPts.map(function (bp) {
+    if (bp.b.tipe === "lapangan") return { x: bp.pos.x, y: bp.pos.y, halfX: 6, halfY: 6 };
+    return {
+      x: bp.pos.x + bp.size.offX / S, y: bp.pos.y + bp.size.offZ / S,
+      halfX: (bp.size.w / 2) / S + 5, halfY: (bp.size.d / 2) / S + 5
+    };
+  });
+  /* Zona aman bangunan yang berdekatan tidak boleh saling tumpang
+     tindih: warga yang didorong keluar dari satu zona bisa mendarat
+     di zona tetangga lalu berosilasi di antara keduanya. Kecilkan
+     kedua zona secukupnya pada sumbu tumpang tindih terkecil. */
+  for (let i = 0; i < keepOuts.length; i++) {
+    for (let j = i + 1; j < keepOuts.length; j++) {
+      const A = keepOuts[i], B = keepOuts[j];
+      const ox = (A.halfX + B.halfX) - Math.abs(A.x - B.x);
+      const oy = (A.halfY + B.halfY) - Math.abs(A.y - B.y);
+      if (ox > 0 && oy > 0) {
+        if (ox < oy) { const cut = (ox + 1) / 2; A.halfX -= cut; B.halfX -= cut; }
+        else { const cut = (oy + 1) / 2; A.halfY -= cut; B.halfY -= cut; }
+      }
+    }
+  }
   function enterCost(r, c) {
     let w = (AVENUE_ROWS.indexOf(r) !== -1 || c === 4) ? 0.5 : 1;
     for (let dr = -1; dr <= 1; dr++) {
@@ -1215,7 +1311,7 @@ function initDesa3D(PEOPLE) {
     function outsideAll(p, pad) {
       for (let i = 0; i < keepOuts.length; i++) {
         const k = keepOuts[i];
-        if (Math.abs(p.x - k.x) < k.half + pad && Math.abs(p.y - k.y) < k.half + pad) return false;
+        if (Math.abs(p.x - k.x) < k.halfX + pad && Math.abs(p.y - k.y) < k.halfY + pad) return false;
       }
       return true;
     }
@@ -1234,8 +1330,8 @@ function initDesa3D(PEOPLE) {
         const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
         for (let di = 0; di < dirs.length; di++) {
           const p = {
-            x: Math.max(14, Math.min(W - 14, k.x + dirs[di][0] * (k.half + 10))),
-            y: Math.max(14, Math.min(H - 14, k.y + dirs[di][1] * (k.half + 10)))
+            x: Math.max(14, Math.min(W - 14, k.x + dirs[di][0] * (k.halfX + 10))),
+            y: Math.max(14, Math.min(H - 14, k.y + dirs[di][1] * (k.halfY + 10)))
           };
           if (outsideAll(p, 3)) return p;
         }
@@ -1249,10 +1345,10 @@ function initDesa3D(PEOPLE) {
     for (let i = 0; i < keepOuts.length; i++) {
       const k = keepOuts[i];
       const dx = a.x - k.x, dy = a.y - k.y;
-      if (Math.abs(dx) < k.half && Math.abs(dy) < k.half) {
-        const px = k.half - Math.abs(dx), py = k.half - Math.abs(dy);
-        if (px < py) a.x = k.x + (dx >= 0 ? k.half : -k.half);
-        else a.y = k.y + (dy >= 0 ? k.half : -k.half);
+      if (Math.abs(dx) < k.halfX && Math.abs(dy) < k.halfY) {
+        const px = k.halfX - Math.abs(dx), py = k.halfY - Math.abs(dy);
+        if (px < py) a.x = k.x + (dx >= 0 ? k.halfX : -k.halfX);
+        else a.y = k.y + (dy >= 0 ? k.halfY : -k.halfY);
       }
     }
   }
@@ -1532,7 +1628,10 @@ function initDesa3D(PEOPLE) {
   function buildBuilding(bp) {
     const g = new THREE.Group();
     const wp = toWorld(bp.pos.x, bp.pos.y);
-    g.position.set(wp.x, 0, wp.z);
+    /* Ukuran realistis: model diskalakan per tipe (bp.size dari pass
+       ukuran di atas) dan digeser bila pelebarannya tidak simetris. */
+    g.position.set(wp.x + bp.size.offX, 0, wp.z + bp.size.offZ);
+    g.scale.set(bp.size.sx, bp.size.sy, bp.size.sz);
     const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f", peternakan: "#b5651d", sekolah: "#d35400", sawah: "#7cb342", danau: "#29b6f6", pujasera: "#e67e22", lapangan: "#27ae60" };
     const roofMat = lam(parseInt(String(bp.b.roof || ROOF_BY_TIPE[bp.b.tipe] || "#c91a09").slice(1), 16));
     const BW = 4.7, BD = 4.7;
@@ -1789,13 +1888,16 @@ function initDesa3D(PEOPLE) {
         topY = HGT + 1.75;
       }
     }
+    const scaledTop = topY * bp.size.sy;
     const label = makeLabel(bp.b.nama, { height: 0.58, bg: "rgba(34,48,60,0.85)", fontSize: 40 });
-    label.position.y = topY + 0.75;
-    g.add(label);
+    /* Label ditaruh di worldGroup (bukan di grup bangunan) supaya
+       ukurannya tidak ikut terdistorsi skala bangunan. */
+    label.position.set(wp.x + bp.size.offX, scaledTop + 0.75, wp.z + bp.size.offZ);
+    worldGroup.add(label);
     obstacles.push({
-      x: wp.x, z: wp.z,
-      half: bp.b.tipe === "musholla" ? 3.45 : 2.75,
-      top: bp.b.tipe === "taman" ? 3.9 : topY
+      x: wp.x + bp.size.offX, z: wp.z + bp.size.offZ,
+      halfX: bp.size.w / 2 + 0.15, halfZ: bp.size.d / 2 + 0.15,
+      top: scaledTop
     });
     /* Material bangunan diklon per bangunan & seluruh mesh-nya
        didaftarkan sebagai penghalang yang bisa memudar lewat raycast
@@ -1881,6 +1983,20 @@ function initDesa3D(PEOPLE) {
     const armR = limb(baju, 0.3, 0.8, 0.36, 0.65, 1.62);
     box(armL, 0.3, 0.2, 0.36, kepala, 0, -0.82, 0);
     box(armR, 0.3, 0.2, 0.36, kepala, 0, -0.82, 0);
+    /* Properti aktivitas (tampil hanya saat aktivitas terkait):
+       cangkir untuk minum kopi/jajan, joran untuk memancing. */
+    const cup = box(armR, 0.19, 0.21, 0.19, lam(0xffffff), 0, -0.95, 0.1);
+    cup.visible = false;
+    const rod = new THREE.Group();
+    rod.position.set(0, -0.85, 0.12);
+    rod.rotation.x = -1.12;
+    const rodPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.032, 1.75, 6), lam(0x8a5a33));
+    rodPole.position.y = 0.72; rodPole.castShadow = true;
+    rod.add(rodPole);
+    const rodLine = box(rod, 0.014, 0.85, 0.014, lam(0xe8f4ff), 0, 1.15, 0.42);
+    rodLine.castShadow = false;
+    rod.visible = false;
+    armR.add(rod);
     /* kepala kotak dengan wajah di sisi depan (+z) */
     const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture(person) });
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.74, 0.74),
@@ -1955,17 +2071,43 @@ function initDesa3D(PEOPLE) {
     });
     label.position.y = 3.05;
     g.add(label);
-    return { group: g, legL: legL, legR: legR, armL: armL, armR: armR, label: label, sRing: sRing, arrow: arrow, glow: glow };
+    return { group: g, legL: legL, legR: legR, armL: armL, armR: armR, label: label, sRing: sRing, arrow: arrow, glow: glow, cup: cup, rod: rod };
   }
 
   /* ----- Agen warga (rutinitas harian) ----- */
   const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa", peternakan: "lagi memberi makan ternak", sekolah: "lagi belajar", sawah: "lagi menanam padi", danau: "lagi mancing & main air", pujasera: "lagi jajan & makan bareng", lapangan: "lagi main sepak bola" };
-  const DESTS = BUILDINGS.map(function (b) { return { nama: b.nama, verb: DEST_VERB[b.tipe] || "lagi berkunjung", key: b.petak }; });
+  /* Jenis animasi aktivitas yang dimainkan di tiap tipe bangunan —
+     teks feed Radio Desa selalu sama dengan animasi ini. */
+  const ACT_KIND = { lapangan: "bola", warung: "kopi", pujasera: "jajan", danau: "mancing", sawah: "tanam", peternakan: "ternak", pasar: "pasar", sekolah: "sekolah", taman: "taman", musholla: "ibadah", posronda: "ronda", penginapan: "umum", perumahan: "umum", rumah: "umum" };
+  const ACT_EMOJI = { bola: "⚽", kopi: "☕", jajan: "🍜", mancing: "🎣", tanam: "🌾", ternak: "🐄", pasar: "🛒", sekolah: "📚", taman: "🌳", ibadah: "🤲", ronda: "🔦", umum: "💬" };
+  const DESTS = BUILDINGS.map(function (b, i) {
+    const ko = keepOuts[i];
+    return {
+      nama: b.nama, tipe: b.tipe, verb: DEST_VERB[b.tipe] || "lagi berkunjung", key: b.petak,
+      /* Radius titik berdiri mengelilingi tujuan: cukup jauh supaya
+         selalu di luar zona aman bangunan yang kini lebih besar.
+         Lapangan Bola sebaliknya — warga berdiri DI ATAS lapangan. */
+      standR: b.tipe === "lapangan" ? 26 : Math.max(46, Math.max(ko.halfX, ko.halfY) + 12),
+      standVar: b.tipe === "lapangan" ? 12 : 7
+    };
+  });
   const destPos = {};
   DESTS.forEach(function (d) { destPos[d.nama] = cellCenter(parsePetak(d.key)); });
-  const PROFESI_SPOT = {
-    "Petani": "Taman", "Pedagang": "Pasar", "Penjaga Warung": "Warung Kopi",
-    "Guru": "Penginapan", "Tukang": "Rumah Jay", "Pengrajin": "Pasar", "Nelayan": "Taman"
+  /* Tujuan kerja sesuai profesi warga (field `profesi` dari server).
+     "__newest__" = bangunan episode terbaru (tempat Tukang merawat). */
+  const PROFESI_DEST = {
+    "Petani": ["Sawah"], "Nelayan": ["Danau"], "Guru": ["Sekolah"],
+    "Pedagang": ["Pasar", "Pujasera"], "Penjaga Warung": ["Warung Kopi", "Pujasera"],
+    "Pengrajin": ["Pasar"], "Tukang": ["Pos Ronda", "__newest__"]
+  };
+  const NEWEST_BUILDING = BUILDINGS.reduce(function (m, b) { return (!m || b.episode >= m.episode) ? b : m; }, null).nama;
+  const PROFESI_VERB = {
+    "Petani@Sawah": "lagi menanam padi", "Nelayan@Danau": "lagi mancing ikan",
+    "Guru@Sekolah": "lagi mengajar anak-anak", "Pedagang@Pasar": "lagi berjualan di lapak",
+    "Pedagang@Pujasera": "lagi berjualan makanan", "Penjaga Warung@Warung Kopi": "lagi melayani pembeli kopi",
+    "Penjaga Warung@Pujasera": "lagi melayani pembeli", "Pengrajin@Pasar": "lagi memajang kerajinan",
+    "Tukang@Pos Ronda": "lagi memperbaiki pos ronda", "Tukang@Lapangan Bola": "lagi merawat lapangan",
+    "Tukang@Pujasera": "lagi merawat pujasera"
   };
   const taken = {};
   PEOPLE.forEach(function (p) { const rc = parsePetak(p.petak); if (rc) taken[rc.r + "," + rc.c] = true; });
@@ -1990,7 +2132,7 @@ function initDesa3D(PEOPLE) {
       x: home.x + (Math.random() - 0.5) * 34, y: home.y + (Math.random() - 0.5) * 34,
       state: "idle", timer: 1 + Math.random() * 14, path: [], seg: 0,
       speed: 26 + Math.random() * 15, phase: Math.random() * Math.PI * 2,
-      destName: "", act: "", heading: Math.random() * Math.PI * 2, headingT: 0,
+      destName: "", act: "", actKind: "umum", actTarget: null, actBaseHeading: 0, heading: Math.random() * Math.PI * 2, headingT: 0,
       vis: null
     };
   });
@@ -2009,6 +2151,40 @@ function initDesa3D(PEOPLE) {
     a.vis.group.position.set(wp.x, 0, wp.z);
     scene.add(a.vis.group);
   });
+
+  /* ----- Bola sepak bersama di Lapangan Bola -----
+     Satu mesh bola dipakai bersama: bila ada warga beraktivitas di
+     lapangan, bola melambung berpindah dari satu warga ke warga lain;
+     bila lapangan kosong, bola beristirahat di tengah lapangan. */
+  const lapCenter = destPos["Lapangan Bola"] || { x: W / 2, y: H / 2 };
+  const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), lam(0xffffff));
+  ballMesh.castShadow = true;
+  scene.add(ballMesh);
+  const ball = { x: lapCenter.x, y: lapCenter.y, fx: lapCenter.x, fy: lapCenter.y, tx: lapCenter.x, ty: lapCenter.y, p: 1, wait: 0.5, holder: null };
+  function updateBall(dt) {
+    const players = agents.filter(function (a) { return a.state === "activity" && a.actKind === "bola"; });
+    if (!players.length) {
+      ball.holder = null; ball.p = 1;
+      ball.x += (lapCenter.x - ball.x) * Math.min(1, dt * 2);
+      ball.y += (lapCenter.y - ball.y) * Math.min(1, dt * 2);
+    } else if (ball.p >= 1) {
+      if (ball.holder && ball.holder.state === "activity") { ball.x = ball.holder.x; ball.y = ball.holder.y; }
+      ball.wait -= dt;
+      if (ball.wait <= 0) {
+        const next = players[Math.floor(Math.random() * players.length)];
+        ball.fx = ball.x; ball.fy = ball.y; ball.tx = next.x; ball.ty = next.y;
+        ball.p = 0; ball.holder = next;
+      }
+    } else {
+      ball.p = Math.min(1, ball.p + dt / 0.85);
+      ball.x = ball.fx + (ball.tx - ball.fx) * ball.p;
+      ball.y = ball.fy + (ball.ty - ball.fy) * ball.p;
+      if (ball.p >= 1) ball.wait = 0.5 + Math.random() * 1.3;
+    }
+    const wp = toWorld(ball.x, ball.y);
+    const arc = ball.p < 1 ? Math.sin(ball.p * Math.PI) * 1.15 : 0;
+    ballMesh.position.set(wp.x, 0.3 + arc, wp.z);
+  }
 
   /* Titik kumpul dibuat menyebar mengelilingi tujuan (slot cincin per warga,
      sudut emas + radius berjenjang) supaya warga tidak menumpuk mepet di
@@ -2030,19 +2206,31 @@ function initDesa3D(PEOPLE) {
     { x: 288, y: 736, label: "jalan selatan desa" },
     { x: 100, y: 736, label: "jalan barat daya desa" }
   ];
+  function destTrip(a, d) {
+    return {
+      pos: spreadPos(a, destPos[d.nama], d.standR, d.standVar),
+      label: d.nama,
+      verb: PROFESI_VERB[a.p.profesi + "@" + d.nama] || d.verb,
+      tipe: d.tipe, actKind: ACT_KIND[d.tipe] || "umum", target: destPos[d.nama]
+    };
+  }
   function pickDest(a) {
-    const roll = Math.random();
-    if (a.p.profesi && PROFESI_SPOT[a.p.profesi] && roll < 0.45) {
-      const d = DESTS.filter(function (x) { return x.nama === PROFESI_SPOT[a.p.profesi]; })[0];
-      return { pos: spreadPos(a, destPos[d.nama], 46, 7), label: d.nama, verb: d.verb };
+    /* Warga berprofesi kebanyakan pergi ke tempat kerjanya (80%),
+       sesekali (20%) ke tempat lain supaya desa terasa hidup. */
+    const prof = a.p.profesi;
+    if (prof && PROFESI_DEST[prof] && Math.random() < 0.8) {
+      const names = PROFESI_DEST[prof];
+      let nm = names[Math.floor(Math.random() * names.length)];
+      if (nm === "__newest__") nm = NEWEST_BUILDING;
+      const d = DESTS.filter(function (x) { return x.nama === nm; })[0];
+      if (d) return destTrip(a, d);
     }
-    if (roll < 0.72) {
-      const d = DESTS[Math.floor(Math.random() * DESTS.length)];
-      return { pos: spreadPos(a, destPos[d.nama], 46, 7), label: d.nama, verb: d.verb };
+    if (Math.random() < 0.7) {
+      return destTrip(a, DESTS[Math.floor(Math.random() * DESTS.length)]);
     }
     let other = agents[Math.floor(Math.random() * agents.length)];
     if (other === a) other = byName["Jay"] || agents[0];
-    return { pos: spreadPos(a, other.homeStand, 22, 6), label: "rumah " + other.p.nama, verb: "lagi main ke rumah " + other.p.nama };
+    return { pos: spreadPos(a, other.homeStand, 22, 6), label: "rumah " + other.p.nama, verb: "lagi main ke rumah " + other.p.nama, tipe: null, actKind: "umum", target: other.homeStand };
   }
 
   /* ----- Radio desa (feed aktivitas) ----- */
@@ -2089,6 +2277,7 @@ function initDesa3D(PEOPLE) {
       a.seg = 1;
       a.state = "walk";
       a.destName = wp.label; a.act = "lagi patroli keliling desa";
+      a.actKind = "umum"; a.actTarget = null;
       a.afterArrive = "activity";
       pushFeed("🎥 <b>Jay</b> patroli ke " + esc(wp.label) + " lewat jalan desa — kamera 360° terus berputar mengelilinginya!");
       return;
@@ -2098,6 +2287,7 @@ function initDesa3D(PEOPLE) {
     a.seg = 1;
     a.state = "walk";
     a.destName = d.label; a.act = d.verb;
+    a.actKind = d.actKind; a.actTarget = d.target;
     a.afterArrive = "activity";
     pushFeed(a.isJay
       ? "🎥 <b>Jay</b> berjalan ke " + esc(d.label) + " — kamera 360° terus berputar mengelilinginya!"
@@ -2130,10 +2320,11 @@ function initDesa3D(PEOPLE) {
         if (a.seg >= a.path.length) {
           if (a.afterArrive === "activity") {
             a.state = "activity";
+            a.actBaseHeading = a.headingT;
             a.timer = a.isJay ? 1.2 : 5 + Math.random() * 9;
             pushFeed(a.isJay
               ? "🎥 <b>Jay</b> sampai di " + esc(a.destName) + " — menyapa warga di sana!"
-              : "<b>" + esc(a.p.nama) + "</b> " + esc(a.act) + " ☕");
+              : "<b>" + esc(a.p.nama) + "</b> " + esc(a.act) + " " + (ACT_EMOJI[a.actKind] || "💬"));
           } else {
             a.state = "idle";
             a.timer = a.isJay ? 0.8 : 3 + Math.random() * 12;
@@ -2155,7 +2346,20 @@ function initDesa3D(PEOPLE) {
   function syncAvatar(a, t, dt) {
     const wp = toWorld(a.x, a.y);
     const walking = a.state === "walk";
-    const bob = walking ? Math.abs(Math.sin(t * 9 + a.phase)) * 0.07 : Math.sin(t * 1.7 + a.phase) * 0.02;
+    const act = a.state === "activity";
+    let bob = walking ? Math.abs(Math.sin(t * 9 + a.phase)) * 0.07 : Math.sin(t * 1.7 + a.phase) * 0.02;
+    let yOff = 0;
+    /* Properti hanya tampil saat aktivitas terkait benar-benar jalan. */
+    a.vis.cup.visible = act && (a.actKind === "kopi" || a.actKind === "jajan");
+    a.vis.rod.visible = act && a.actKind === "mancing";
+    if (act && a.actTarget && a.actKind !== "bola" && a.actKind !== "ronda") {
+      /* Hadap ke bangunan tujuannya (air danau, petak sawah, lapak…). */
+      a.headingT = Math.atan2(a.actTarget.x - a.x, a.actTarget.y - a.y);
+      if (a.actKind === "sekolah" && a.p.profesi === "Guru") {
+        /* Guru menghadap murid-muridnya (menjauhi pusat sekolah). */
+        a.headingT = Math.atan2(a.x - a.actTarget.x, a.y - a.actTarget.y);
+      }
+    }
     a.vis.group.position.set(wp.x, bob, wp.z);
     a.heading = lerpAngle(a.heading, a.headingT, Math.min(1, dt * 9));
     a.vis.group.rotation.y = a.heading;
@@ -2164,9 +2368,92 @@ function initDesa3D(PEOPLE) {
     a.vis.legR.rotation.x = -swing;
     a.vis.armL.rotation.x = -swing * 0.8;
     a.vis.armR.rotation.x = swing * 0.8;
-    if (a.state === "activity") {
-      a.vis.armR.rotation.x = -0.5 + Math.sin(t * 2.4 + a.phase) * 0.18;
+    if (act) {
+      const ph = a.phase;
+      switch (a.actKind) {
+        case "bola": {
+          /* Main bola: hadap bola bersama, lompat siap, tendang bila dekat. */
+          a.headingT = Math.atan2(ball.x - a.x, ball.y - a.y);
+          bob = Math.abs(Math.sin(t * 7 + ph)) * 0.09;
+          const bd = Math.hypot(ball.x - a.x, ball.y - a.y);
+          if (bd < 38) a.vis.legR.rotation.x = -1.15 * Math.max(0, Math.sin(t * 6 + ph));
+          a.vis.armL.rotation.x = -0.3 + Math.sin(t * 3 + ph) * 0.2;
+          a.vis.armR.rotation.x = -0.3 - Math.sin(t * 3 + ph) * 0.2;
+          break;
+        }
+        case "kopi": case "jajan": {
+          /* Minum/makan: lengan kanan (bercangkir) naik-turun ke mulut. */
+          a.vis.armR.rotation.x = -1.15 + Math.sin(t * 1.15 + ph) * 0.75;
+          a.vis.armL.rotation.x = -0.25 + Math.sin(t * 1.7 + ph) * 0.06;
+          break;
+        }
+        case "mancing": {
+          /* Pegang joran ke depan, sesekali menarik (strike). */
+          const pull = Math.pow(Math.max(0, Math.sin(t * 0.9 + ph)), 3) * 0.55;
+          a.vis.armR.rotation.x = -0.85 - pull;
+          a.vis.armL.rotation.x = -0.6 - pull * 0.5;
+          break;
+        }
+        case "tanam": {
+          /* Membungkuk berulang sambil kedua tangan menanam bibit. */
+          const bend = Math.sin(t * 2.3 + ph);
+          a.vis.armL.rotation.x = -0.75 + bend * 0.45;
+          a.vis.armR.rotation.x = -0.75 + bend * 0.45;
+          yOff = -Math.abs(bend) * 0.16;
+          break;
+        }
+        case "ternak": {
+          /* Menebar pakan: lengan kanan mengayun, kiri memegang wadah. */
+          a.vis.armR.rotation.x = -0.7 + Math.sin(t * 2.9 + ph) * 0.65;
+          a.vis.armL.rotation.x = -0.45;
+          break;
+        }
+        case "pasar": {
+          /* Memilih/menawar barang di depan lapak. */
+          a.vis.armR.rotation.x = -0.65 + Math.sin(t * 1.7 + ph) * 0.3;
+          a.vis.armL.rotation.x = -0.3 + Math.sin(t * 1.7 + ph + 1) * 0.2;
+          break;
+        }
+        case "sekolah": {
+          if (a.p.profesi === "Guru") {
+            /* Guru menunjuk/menjelaskan ke arah murid. */
+            a.vis.armR.rotation.x = -1.5 + Math.sin(t * 1.3 + ph) * 0.25;
+            a.vis.armL.rotation.x = -0.2;
+          } else {
+            a.vis.armL.rotation.x = -0.15 + Math.sin(t * 1.5 + ph) * 0.08;
+            a.vis.armR.rotation.x = -0.15 - Math.sin(t * 1.5 + ph) * 0.08;
+          }
+          break;
+        }
+        case "taman": {
+          /* Duduk santai: kaki menekuk ke depan, badan lebih rendah. */
+          a.vis.legL.rotation.x = -1.45;
+          a.vis.legR.rotation.x = -1.45;
+          yOff = -0.42;
+          a.vis.armL.rotation.x = -0.25 + Math.sin(t * 1.2 + ph) * 0.08;
+          a.vis.armR.rotation.x = -0.25 - Math.sin(t * 1.2 + ph) * 0.08;
+          break;
+        }
+        case "ibadah": {
+          /* Berdiri tenang, sesekali membungkuk perlahan. */
+          a.vis.armL.rotation.x = 0.05;
+          a.vis.armR.rotation.x = 0.05;
+          yOff = -0.1 * Math.pow(Math.max(0, Math.sin(t * 0.55 + ph)), 4);
+          break;
+        }
+        case "ronda": {
+          /* Berjaga: menoleh kiri-kanan memindai sekitar pos. */
+          a.headingT = a.actBaseHeading + Math.sin(t * 0.6 + ph) * 0.7;
+          a.vis.armL.rotation.x = -0.2;
+          a.vis.armR.rotation.x = -0.2;
+          break;
+        }
+        default: {
+          a.vis.armR.rotation.x = -0.5 + Math.sin(t * 2.4 + ph) * 0.18;
+        }
+      }
     }
+    if (yOff) a.vis.group.position.y = bob + yOff;
   }
 
   /* ================= KAMERA ================= */
@@ -2211,12 +2498,12 @@ function initDesa3D(PEOPLE) {
       let moved = false;
       for (let i = 0; i < obstacles.length; i++) {
         const o = obstacles[i];
-        const lim = o.half + 0.35;
-        if (Math.abs(pos.x - o.x) < lim && Math.abs(pos.z - o.z) < lim && pos.y < o.top + 0.4) {
+        const limX = o.halfX + 0.35, limZ = o.halfZ + 0.35;
+        if (Math.abs(pos.x - o.x) < limX && Math.abs(pos.z - o.z) < limZ && pos.y < o.top + 0.4) {
           const dx = pos.x - o.x, dz = pos.z - o.z;
-          const px = lim - Math.abs(dx), pz = lim - Math.abs(dz);
-          if (px < pz) pos.x = o.x + (dx >= 0 ? 1 : -1) * lim;
-          else pos.z = o.z + (dz >= 0 ? 1 : -1) * lim;
+          const px = limX - Math.abs(dx), pz = limZ - Math.abs(dz);
+          if (px < pz) pos.x = o.x + (dx >= 0 ? 1 : -1) * limX;
+          else pos.z = o.z + (dz >= 0 ? 1 : -1) * limZ;
           moved = true;
         }
       }
@@ -2456,7 +2743,12 @@ function initDesa3D(PEOPLE) {
         /* Jarak aman bangunan: tidak ada warga yang menempel/menabrak
            dinding — siapa pun yang terdorong masuk zona aman bangunan
            digeser keluar sebelum bingkai digambar. */
+        /* Dua pass: zona aman bangunan besar yang berdekatan bisa
+           saling tumpang tindih — pass kedua mengeluarkan warga yang
+           terdorong masuk ke zona tetangga oleh pass pertama. */
         agents.forEach(keepOutOfBuildings);
+        agents.forEach(keepOutOfBuildings);
+        updateBall(sdt);
         if (camMode === "follow" && followAgent) {
           followTimer -= dt;
           if (followTimer <= 0) {
