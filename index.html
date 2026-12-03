@@ -75,13 +75,21 @@
   /* ---------- Minifigure (SVG) ---------- */
   .fig-svg{display:block; height:100%; width:auto;}
 
-  /* ---------- Baru di Desa ---------- */
+  /* ---------- Baru di Desa Bata ---------- */
   .news-item{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid var(--line);}
   .news-item:first-of-type{border-top:none;}
+  .news-item.news-hidden{display:none;}
   .news-badge{
     flex:0 0 auto; background:var(--accent); color:#fff; font-weight:800; font-size:11px;
     padding:3px 8px; border-radius:999px; margin-top:2px;
   }
+  .news-more{
+    display:block; width:100%; margin-top:10px; min-height:44px;
+    border:2px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:12px; padding:10px 12px; font-size:14px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .news-more:active{transform:translateY(1px);}
 
   /* ---------- Avatar maker ---------- */
   .maker-grid{display:grid; grid-template-columns:1fr; gap:14px;}
@@ -294,10 +302,11 @@
     </div>
   </section>
 
-  <!-- ============ BARU DI DESA ============ -->
+  <!-- ============ BARU DI DESA BATA ============ -->
   <section class="card">
-    <h2>✨ Baru di Desa</h2>
+    <h2>✨ Baru di Desa Bata</h2>
     <div id="newsList"></div>
+    <button type="button" id="btnNewsMore" class="news-more" aria-expanded="false">Lihat selengkapnya ▾</button>
   </section>
 
   <!-- ============ BUAT WARGA ============ -->
@@ -862,17 +871,29 @@ function renderMiniMap(buildingAt, residentAt) {
 }
 
 /* ---------- Berita ---------- */
+const NEWS_SHOWN = 3;
+let newsExpanded = false;
 function renderNews() {
   const list = document.getElementById("newsList");
   list.innerHTML = "";
-  NEWS.slice().reverse().forEach(function (n) {
+  NEWS.slice().reverse().forEach(function (n, i) {
     const div = document.createElement("div");
-    div.className = "news-item";
+    div.className = "news-item" + (i >= NEWS_SHOWN && !newsExpanded ? " news-hidden" : "");
     div.innerHTML = '<span class="news-badge">' + esc(n.badge || ("EP " + n.episode)) + "</span>" +
       "<div><b>" + esc(n.judul) + "</b><p>" + esc(n.teks) + "</p></div>";
     list.appendChild(div);
   });
+  const btn = document.getElementById("btnNewsMore");
+  if (btn) {
+    btn.style.display = NEWS.length > NEWS_SHOWN ? "" : "none";
+    btn.textContent = newsExpanded ? "Tutup ▴" : "Lihat selengkapnya ▾";
+    btn.setAttribute("aria-expanded", newsExpanded ? "true" : "false");
+  }
 }
+document.getElementById("btnNewsMore").addEventListener("click", function () {
+  newsExpanded = !newsExpanded;
+  renderNews();
+});
 
 /* ---------- Galeri ---------- */
 function renderGallery(residents) {
@@ -1444,6 +1465,34 @@ function initDesa3D(PEOPLE) {
     worldGroup.add(p);
   });
 
+  /* ================= LAMPU JALAN =================
+     Tiang + bola lampu di persimpangan & sepanjang jalan desa.
+     Bola lampu memakai SATU material bersama (lampBulbMat) yang
+     emissive-nya dinyalakan saat Senja/Malam dari loop utama —
+     tanpa PointLight tambahan supaya tetap ringan di HP. */
+  const lampPoleMat = lam(0x3a3f44);
+  const lampBulbMat = lam(0xfff2c4, { emissive: 0x000000 });
+  const LAMP_SPOTS = [
+    [302, 174], [302, 366], [302, 558], [302, 750],   /* persimpangan jalan desa */
+    [96, 172], [480, 172],                            /* jalan utara */
+    [96, 364], [672, 364],                            /* jalan tengah-utara */
+    [96, 556], [480, 556],                            /* jalan tengah-selatan */
+    [672, 748],                                       /* jalan selatan */
+    [300, 256], [300, 448], [300, 640]                /* jalan tegak utama */
+  ];
+  LAMP_SPOTS.forEach(function (sp) {
+    const g = new THREE.Group();
+    const wp = toWorld(sp[0], sp[1]);
+    g.position.set(wp.x, 0, wp.z);
+    box(g, 0.1, 2.3, 0.1, lampPoleMat, 0, 1.15, 0);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), lampBulbMat);
+    bulb.position.set(0, 2.42, 0);
+    bulb.castShadow = false;
+    g.add(bulb);
+    box(g, 0.36, 0.08, 0.36, lampPoleMat, 0, 2.6, 0);
+    worldGroup.add(g);
+  });
+
   /* ================= POHON ================= */
   const trunkMat = lam(0x8a4b2a);
   const leafMats = [lam(0x3e8e2f), lam(0x4da637), lam(0x55b83e)];
@@ -1819,16 +1868,18 @@ function initDesa3D(PEOPLE) {
     }).join("");
   }
 
-  /* ----- Simulasi waktu: 1 hari desa = 6 menit nyata (05.30–19.00) ----- */
-  const DAY_START = 5.5 * 60, DAY_END = 19 * 60;
-  const MIN_PER_SEC = (DAY_END - DAY_START) / 360;
+  /* ----- Simulasi waktu: 1 hari desa penuh (24 jam) = ±8 menit nyata ----- */
+  const DAY_START = 0, DAY_END = 24 * 60;
+  const MIN_PER_SEC = (DAY_END - DAY_START) / 480;
   const PHASES = {
-    "Pagi":  { bg: new THREE.Color(0xa8dcff), sun: 1.08, hemi: 0.72, glow: false },
-    "Siang": { bg: new THREE.Color(0x8fd4ff), sun: 1.28, hemi: 0.82, glow: false },
-    "Sore":  { bg: new THREE.Color(0xffd9a0), sun: 1.0,  hemi: 0.64, glow: true },
-    "Senja": { bg: new THREE.Color(0xffa26b), sun: 0.78, hemi: 0.5,  glow: true }
+    "Malam": { bg: new THREE.Color(0x0b1026), sun: 0.15, hemi: 0.25, glow: true,  lamp: true,  sunCol: new THREE.Color(0x8fa8ff) },
+    "Pagi":  { bg: new THREE.Color(0xa8dcff), sun: 1.08, hemi: 0.72, glow: false, lamp: false, sunCol: new THREE.Color(0xfff1d6) },
+    "Siang": { bg: new THREE.Color(0x8fd4ff), sun: 1.28, hemi: 0.82, glow: false, lamp: false, sunCol: new THREE.Color(0xfff1d6) },
+    "Sore":  { bg: new THREE.Color(0xffd9a0), sun: 1.0,  hemi: 0.64, glow: true,  lamp: false, sunCol: new THREE.Color(0xffe3b3) },
+    "Senja": { bg: new THREE.Color(0xffa26b), sun: 0.78, hemi: 0.5,  glow: true,  lamp: true,  sunCol: new THREE.Color(0xffc98a) }
   };
   function phaseOf(mins) {
+    if (mins >= 19 * 60 || mins < 5.5 * 60) return "Malam";
     if (mins < 10 * 60) return "Pagi";
     if (mins < 14.5 * 60) return "Siang";
     if (mins < 17.5 * 60) return "Sore";
@@ -1863,7 +1914,13 @@ function initDesa3D(PEOPLE) {
   function updateAgent(a, dt) {
     a.timer -= dt;
     if (a.state === "idle") {
-      if (a.timer <= 0) startTrip(a);
+      if (a.timer <= 0) {
+        /* Malam hari: warga (selain Jay) istirahat di rumah — tidak
+           memulai perjalanan baru. Yang sedang beraktivitas/berjalan
+           menyelesaikan dulu lalu pulang lewat jalur "activity". */
+        if (!a.isJay && phaseOf(simMinutes) === "Malam") a.timer = 2;
+        else startTrip(a);
+      }
     } else if (a.state === "activity") {
       if (a.timer <= 0) {
         if (a.isJay) { startTrip(a); return; }
@@ -2239,10 +2296,12 @@ function initDesa3D(PEOPLE) {
         scene.background.lerp(ph.bg, Math.min(1, dt * 1.5));
         scene.fog.color.copy(scene.background);
         sun.intensity += (ph.sun - sun.intensity) * Math.min(1, dt * 1.5);
+        if (ph.sunCol) sun.color.lerp(ph.sunCol, Math.min(1, dt * 1.5));
         hemi.intensity += (ph.hemi - hemi.intensity) * Math.min(1, dt * 1.5);
         const glowTarget = ph.glow ? 0xffb84d : 0x000000;
         winMat.emissive.setHex(glowTarget);
         for (let wi = 0; wi < winClones.length; wi++) winClones[wi].emissive.setHex(glowTarget);
+        lampBulbMat.emissive.setHex(ph.lamp ? 0xffd27a : 0x000000);
         hudTimer -= dt;
         if (hudTimer <= 0) {
           hudTimer = 0.25;
