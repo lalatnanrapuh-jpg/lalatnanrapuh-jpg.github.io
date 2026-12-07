@@ -416,7 +416,9 @@ const BUILDINGS = [
   { nama: "Pujasera", tipe: "pujasera", status: "selesai", episode: 9, petak: "baris 3, kolom 11" },
   { nama: "Lapangan Bola", tipe: "lapangan", status: "selesai", episode: 9, petak: "baris 11, kolom 5" },
   { nama: "Balai Desa", tipe: "balaidesa", status: "selesai", episode: 10, petak: "baris 5, kolom 11" },
-  { nama: "Kebun Buah", tipe: "kebun", status: "selesai", episode: 10, petak: "baris 11, kolom 10" }
+  { nama: "Kebun Buah", tipe: "kebun", status: "selesai", episode: 10, petak: "baris 11, kolom 10" },
+  { nama: "Jembatan", tipe: "jembatan", status: "selesai", episode: 11, petak: "baris 11, kolom 9" },
+  { nama: "Puskesmas", tipe: "puskesmas", status: "selesai", episode: 11, petak: "baris 6, kolom 11" }
 ];
 
 /* Level desa saat ini. */
@@ -450,7 +452,8 @@ const NEWS = [
   { episode: 7, judul: "Peternakan + Sekolah resmi dibangun!", teks: "Desa Bata makin ramai — 99 warga! Jay membangun Peternakan (request Thoriq, Aura, dan Juna) supaya warga bisa beternak, plus Sekolah (request Bebek dan Naya imut) untuk anak-anak Desa Bata. Tonton Episode 7: https://youtube.com/shorts/ge_y52C9Yfo" },
   { episode: 8, judul: "Sawah + Danau resmi dibangun!", teks: "Desa Bata makin hijau — 99 warga! Jay membangun Sawah (request Aliya) supaya warga bisa menanam padi, plus Danau besar dari aliran sungai (request Katara, Malik, dan Nisa) untuk mancing dan main air. Tonton Episode 8: https://youtube.com/shorts/W-OHeNIEZsg" },
   { episode: 9, judul: "Pujasera + Lapangan Bola resmi dibangun!", teks: "Desa Bata makin ramai — 102 warga! Jay membangun Pujasera (usulan Bebek dan Aliya) supaya warga bisa jajan dan makan bareng, plus Lapangan Bola (request Badrun dan Setyo) untuk main sepak bola bareng. Tonton Episode 9: https://youtube.com/shorts/_YCJuK_tYXM" },
-  { episode: 10, judul: "Balai Desa + Kebun Buah resmi dibangun!", teks: "Desa Bata makin maju — 106 warga! Jay membangun Balai Desa yang besar (pilihan Jay, Setyo juga ikut request) untuk tempat musyawarah warga, plus Kebun Buah (request Badrun dan Thoriq) supaya warga bisa panen buah segar dekat sawah. Tonton Episode 10: https://youtube.com/shorts/0H7mjF_oOeo" }
+  { episode: 10, judul: "Balai Desa + Kebun Buah resmi dibangun!", teks: "Desa Bata makin maju — 106 warga! Jay membangun Balai Desa yang besar (pilihan Jay, Setyo juga ikut request) untuk tempat musyawarah warga, plus Kebun Buah (request Badrun dan Thoriq) supaya warga bisa panen buah segar dekat sawah. Tonton Episode 10: https://youtube.com/shorts/0H7mjF_oOeo" },
+  { episode: 11, judul: "Jembatan + Puskesmas resmi dibangun!", teks: "Desa Bata makin maju — 110 warga! Jay membangun Jembatan (janji Episode 10, request Kaxezen) supaya warga gampang nyebrang ke Kebun Buah, plus Puskesmas (versi desa dari rumah sakit request MegaPutri) supaya warga bisa periksa kesehatan. Tonton Episode 11: https://youtube.com/shorts/w9XgNNCUu5I" }
 ];
 
 const FACES = ["Senyum", "Tertawa", "Kaget", "Santai", "Semangat", "Kalem", "Kedip", "Cemberut", "Bingung", "Cinta", "Serius", "Tertawa Lebar", "Ngantuk", "Kaget Banget"];
@@ -1170,7 +1173,9 @@ function initDesa3D(PEOPLE) {
     pujasera:   { w0: 5.4,  d0: 5.4,  w: 9.0,  d: 5.6,  sy: 1.5 },
     lapangan:   { w0: 5.3,  d0: 4.3,  w: 11.0, d: 8.6,  sy: 2.6 },
     balaidesa:  { w0: 5.4,  d0: 5.4,  w: 11.0, d: 5.6,  sy: 1.9 },
-    kebun:      { w0: 5.4,  d0: 5.4,  w: 11.0, d: 5.6,  sy: 1.35 }
+    kebun:      { w0: 5.4,  d0: 5.4,  w: 11.0, d: 5.6,  sy: 1.35 },
+    jembatan:   { w0: 5.4,  d0: 5.4,  w: 9.0,  d: 5.6,  sy: 1.2 },
+    puskesmas:  { w0: 5.9,  d0: 5.6,  w: 5.9,  d: 5.5,  sy: 1.6 }
   };
   /* Petak terisi: bangunan + rumah warga (termasuk petak bebas yang
      akan ditempati warga tanpa petak — meniru logika agen di bawah)
@@ -1638,7 +1643,7 @@ function initDesa3D(PEOPLE) {
        ukuran di atas) dan digeser bila pelebarannya tidak simetris. */
     g.position.set(wp.x + bp.size.offX, 0, wp.z + bp.size.offZ);
     g.scale.set(bp.size.sx, bp.size.sy, bp.size.sz);
-    const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f", peternakan: "#b5651d", sekolah: "#d35400", sawah: "#7cb342", danau: "#29b6f6", pujasera: "#e67e22", lapangan: "#27ae60", balaidesa: "#c91a09", kebun: "#2e9e4f" };
+    const ROOF_BY_TIPE = { rumah: "#8a4b2a", warung: "#c0392b", taman: "#2e9e4f", penginapan: "#7b4fa6", pasar: "#e2571e", musholla: "#1a8a6c", perumahan: "#1e88e5", posronda: "#2e9e4f", peternakan: "#b5651d", sekolah: "#d35400", sawah: "#7cb342", danau: "#29b6f6", pujasera: "#e67e22", lapangan: "#27ae60", balaidesa: "#c91a09", kebun: "#2e9e4f", jembatan: "#8a5a33", puskesmas: "#2e9e4f" };
     const roofMat = lam(parseInt(String(bp.b.roof || ROOF_BY_TIPE[bp.b.tipe] || "#c91a09").slice(1), 16));
     const BW = 4.7, BD = 4.7;
     let topY = 3;
@@ -1889,6 +1894,39 @@ function initDesa3D(PEOPLE) {
       box(g, 0.95, 0.3, 0.04, lam(0xffffff), -2.42, 2.85, 2.6);
       box(g, 1.5, 0.14, 0.42, lam(0xa05c33), 0.8, 0.45, BD / 2 + 0.75);
       topY = H + 1.65;
+    } else if (bp.b.tipe === "jembatan") {
+      /* Jembatan: jembatan kayu melengkung di atas sungai — dek papan
+         cokelat, pagar kayu di kedua sisi + tiang penyangga — seperti
+         di video Episode 11. */
+      const deckMat = lam(0xa05c33), railMat = lam(0x8a5a33), postMat2 = lam(0x6b3a1e);
+      box(g, BW, 0.28, 2.2, deckMat, -1.4, 0.55, 0);
+      box(g, BW, 0.28, 2.2, deckMat, 1.4, 0.55, 0);
+      box(g, BW - 0.6, 0.28, 2.2, deckMat, 0, 0.85, 0);
+      [-1.4, 1.4].forEach(function (dx) {
+        box(g, 0.14, 0.9, 2.2, railMat, dx - 1.6, 1.0, 0);
+        box(g, 0.14, 0.9, 2.2, railMat, dx + 1.6, 1.0, 0);
+      });
+      box(g, BW + 0.4, 0.12, 0.14, railMat, 0, 1.45, 1.1);
+      box(g, BW + 0.4, 0.12, 0.14, railMat, 0, 1.45, -1.1);
+      [[-2.2, -0.9], [2.2, -0.9], [-2.2, 0.9], [2.2, 0.9]].forEach(function (pp) {
+        box(g, 0.22, 0.9, 0.22, postMat2, pp[0], 0.45, pp[1]);
+      });
+      topY = 1.7;
+    } else if (bp.b.tipe === "puskesmas") {
+      /* Puskesmas: gedung putih beratap pelana hijau, tanda salib hijau
+         di depan, pintu + jendela — versi desa dari rumah sakit,
+         seperti di video Episode 11. */
+      const H = 3.0;
+      box(g, BW, H, BD, lam(0xffffff), 0, H / 2, 0);
+      const pr2 = gableRoof(BW + 0.6, BD + 0.6, 1.5, lam(0x2e9e4f));
+      pr2.position.y = H; g.add(pr2);
+      box(g, 0.95, 1.7, 0.1, lam(0x1e6fd9), 0, 0.85, BD / 2 + 0.03);
+      const puw1 = box(g, 0.9, 0.9, 0.08, winMat, -1.5, 1.8, BD / 2 + 0.03); puw1.castShadow = false;
+      const puw2 = box(g, 0.9, 0.9, 0.08, winMat, 1.5, 1.8, BD / 2 + 0.03); puw2.castShadow = false;
+      box(g, 0.35, 1.1, 0.08, lam(0x2e9e4f), 0, 2.45, BD / 2 + 0.05);
+      box(g, 1.1, 0.35, 0.08, lam(0x2e9e4f), 0, 2.45, BD / 2 + 0.05);
+      box(g, 1.5, 0.14, 0.42, lam(0xa05c33), 0, 0.45, BD / 2 + 0.75);
+      topY = H + 1.65;
     } else {
       const HGT = { rumah: 2.9, warung: 2.6, penginapan: 4.1, pasar: 2.5, musholla: 3.0, perumahan: 3.2, posronda: 2.2, peternakan: 2.4, sekolah: 3.0, sawah: 1.2, danau: 1.0, pujasera: 2.4, lapangan: 0.6 }[bp.b.tipe] || 2.9;
       box(g, BW, HGT, BD, wallMat, 0, HGT / 2, 0);
@@ -2130,10 +2168,10 @@ function initDesa3D(PEOPLE) {
   }
 
   /* ----- Agen warga (rutinitas harian) ----- */
-  const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa", peternakan: "lagi memberi makan ternak", sekolah: "lagi belajar", sawah: "lagi menanam padi", danau: "lagi mancing & main air", pujasera: "lagi jajan & makan bareng", lapangan: "lagi main sepak bola", balaidesa: "lagi musyawarah warga", kebun: "lagi memanen buah segar" };
+  const DEST_VERB = { warung: "lagi ngopi & ngobrol", pasar: "lagi belanja", musholla: "lagi ibadah", taman: "lagi santai & main", penginapan: "lagi bertamu", rumah: "lagi main ke rumah Jay", perumahan: "lagi berkunjung ke perumahan", posronda: "lagi ronda jaga desa", peternakan: "lagi memberi makan ternak", sekolah: "lagi belajar", sawah: "lagi menanam padi", danau: "lagi mancing & main air", pujasera: "lagi jajan & makan bareng", lapangan: "lagi main sepak bola", balaidesa: "lagi musyawarah warga", kebun: "lagi memanen buah segar", jembatan: "lagi menyeberang jembatan", puskesmas: "lagi periksa kesehatan" };
   /* Jenis animasi aktivitas yang dimainkan di tiap tipe bangunan —
      teks feed Radio Desa selalu sama dengan animasi ini. */
-  const ACT_KIND = { lapangan: "bola", warung: "kopi", pujasera: "jajan", danau: "mancing", sawah: "tanam", peternakan: "ternak", pasar: "pasar", sekolah: "sekolah", taman: "taman", musholla: "ibadah", posronda: "ronda", penginapan: "umum", perumahan: "umum", rumah: "umum", balaidesa: "umum", kebun: "tanam" };
+  const ACT_KIND = { lapangan: "bola", warung: "kopi", pujasera: "jajan", danau: "mancing", sawah: "tanam", peternakan: "ternak", pasar: "pasar", sekolah: "sekolah", taman: "taman", musholla: "ibadah", posronda: "ronda", penginapan: "umum", perumahan: "umum", rumah: "umum", balaidesa: "umum", kebun: "tanam", jembatan: "umum", puskesmas: "umum" };
   const ACT_EMOJI = { bola: "⚽", kopi: "☕", jajan: "🍜", mancing: "🎣", tanam: "🌾", ternak: "🐄", pasar: "🛒", sekolah: "📚", taman: "🌳", ibadah: "🤲", ronda: "🔦", umum: "💬" };
   const DESTS = BUILDINGS.map(function (b, i) {
     const ko = keepOuts[i];
