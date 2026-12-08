@@ -453,7 +453,8 @@ const NEWS = [
   { episode: 8, judul: "Sawah + Danau resmi dibangun!", teks: "Desa Bata makin hijau — 99 warga! Jay membangun Sawah (request Aliya) supaya warga bisa menanam padi, plus Danau besar dari aliran sungai (request Katara, Malik, dan Nisa) untuk mancing dan main air. Tonton Episode 8: https://youtube.com/shorts/W-OHeNIEZsg" },
   { episode: 9, judul: "Pujasera + Lapangan Bola resmi dibangun!", teks: "Desa Bata makin ramai — 102 warga! Jay membangun Pujasera (usulan Bebek dan Aliya) supaya warga bisa jajan dan makan bareng, plus Lapangan Bola (request Badrun dan Setyo) untuk main sepak bola bareng. Tonton Episode 9: https://youtube.com/shorts/_YCJuK_tYXM" },
   { episode: 10, judul: "Balai Desa + Kebun Buah resmi dibangun!", teks: "Desa Bata makin maju — 106 warga! Jay membangun Balai Desa yang besar (pilihan Jay, Setyo juga ikut request) untuk tempat musyawarah warga, plus Kebun Buah (request Badrun dan Thoriq) supaya warga bisa panen buah segar dekat sawah. Tonton Episode 10: https://youtube.com/shorts/0H7mjF_oOeo" },
-  { episode: 11, judul: "Jembatan + Puskesmas resmi dibangun!", teks: "Desa Bata makin maju — 110 warga! Jay membangun Jembatan (janji Episode 10, request Kaxezen) supaya warga gampang nyebrang ke Kebun Buah, plus Puskesmas (versi desa dari rumah sakit request MegaPutri) supaya warga bisa periksa kesehatan. Tonton Episode 11: https://youtube.com/shorts/w9XgNNCUu5I" }
+  { episode: 11, judul: "Jembatan + Puskesmas resmi dibangun!", teks: "Desa Bata makin maju — 110 warga! Jay membangun Jembatan (janji Episode 10, request Kaxezen) supaya warga gampang nyebrang ke Kebun Buah, plus Puskesmas (versi desa dari rumah sakit request MegaPutri) supaya warga bisa periksa kesehatan. Tonton Episode 11: https://youtube.com/shorts/w9XgNNCUu5I" },
+  { episode: 12, judul: "Selokan + Listrik Masuk Desa!", teks: "Desa Bata makin rapi dan makin terang — 111 warga! Siang hari Jay membangun Selokan yang mengelilingi desa (request Rayvonivon dari Episode 10) supaya air hujan nggak menggenang lagi, lalu malamnya listrik akhirnya masuk desa — tiang-tiang berdiri dan lampu rumah warga menyala satu per satu! Tonton Episode 12: https://youtube.com/shorts/5v3HXjr_0co" }
 ];
 
 const FACES = ["Senyum", "Tertawa", "Kaget", "Santai", "Semangat", "Kalem", "Kedip", "Cemberut", "Bingung", "Cinta", "Serius", "Tertawa Lebar", "Ngantuk", "Kaget Banget"];
@@ -1599,6 +1600,71 @@ function initDesa3D(PEOPLE) {
     box(g, 0.36, 0.08, 0.36, lampPoleMat, 0, 2.6, 0);
     worldGroup.add(g);
   });
+
+  /* ================= SELOKAN + LISTRIK (Episode 12) =================
+     Infrastruktur desa, bukan bangunan petak: selokan beton
+     mengelilingi desa (request Rayvonivon) dan listrik masuk desa
+     (8 tiang di jalan tegak utama, 2 bohlam per tiang). Bohlam
+     memakai lampBulbMat yang sama dengan lampu jalan, jadi ikut
+     menyala saat Senja/Malam. Tidak memakan petak warga/bangunan. */
+  const ditchConcreteMat = lam(0xb8bcc0);
+  const ditchWaterMat = lam(0x2f88b8);
+  (function buildSelokan() {
+    const inset = 20, x0 = inset, x1 = W - inset, y0 = inset, y1 = H - inset;
+    const sides = [
+      { cx: (x0 + x1) / 2, cy: y0, len: x1 - x0, horiz: true },
+      { cx: (x0 + x1) / 2, cy: y1, len: x1 - x0, horiz: true },
+      { cx: x0, cy: (y0 + y1) / 2, len: y1 - y0, horiz: false },
+      { cx: x1, cy: (y0 + y1) / 2, len: y1 - y0, horiz: false }
+    ];
+    sides.forEach(function (sd) {
+      const wp = toWorld(sd.cx, sd.cy);
+      const L = sd.len * S;
+      const conc = box(worldGroup, sd.horiz ? L : 1.62, 0.12, sd.horiz ? 1.62 : L,
+        ditchConcreteMat, wp.x, 0.06, wp.z);
+      conc.castShadow = false;
+      const wat = box(worldGroup, sd.horiz ? L : 0.9, 0.05, sd.horiz ? 0.9 : L,
+        ditchWaterMat, wp.x, 0.135, wp.z);
+      wat.castShadow = false;
+    });
+    const lbl = makeLabel("Selokan", { height: 0.58, bg: "rgba(34,48,60,0.85)", fontSize: 40 });
+    const lp = toWorld(x1, y1);
+    lbl.position.set(lp.x, 1.1, lp.z);
+    worldGroup.add(lbl);
+  })();
+  (function buildListrik() {
+    const poleMat = lam(0x8b5a2b);
+    const cableMat = lam(0x2b2b2b);
+    const poleX = 312, poleYs = [];
+    for (let i = 0; i < 8; i++) poleYs.push(80 + i * 88);
+    poleYs.forEach(function (py, i) {
+      const wp = toWorld(poleX, py);
+      const g = new THREE.Group();
+      g.position.set(wp.x, 0, wp.z);
+      box(g, 0.16, 4.4, 0.16, poleMat, 0, 2.2, 0);
+      box(g, 1.5, 0.12, 0.12, poleMat, 0, 4.25, 0);
+      [-0.65, 0.65].forEach(function (dx) {
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), lampBulbMat);
+        bulb.position.set(dx, 4.02, 0);
+        bulb.castShadow = false;
+        g.add(bulb);
+      });
+      worldGroup.add(g);
+      if (i > 0) {
+        const prev = toWorld(poleX, poleYs[i - 1]);
+        const dz = wp.z - prev.z;
+        [-0.65, 0.65].forEach(function (dx) {
+          const cable = box(worldGroup, 0.035, 0.035, Math.abs(dz), cableMat,
+            wp.x + dx, 4.38, (wp.z + prev.z) / 2);
+          cable.castShadow = false;
+        });
+      }
+    });
+    const lbl = makeLabel("Listrik", { height: 0.58, bg: "rgba(34,48,60,0.85)", fontSize: 40 });
+    const lp = toWorld(poleX, poleYs[3]);
+    lbl.position.set(lp.x, 5.3, lp.z);
+    worldGroup.add(lbl);
+  })();
 
   /* ================= POHON ================= */
   const trunkMat = lam(0x8a4b2a);
